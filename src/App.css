@@ -1,0 +1,61 @@
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background aesthetic blobs */
+.app-layout::before,
+.app-layout::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  z-index: -1;
+}
+
+.app-layout::before {
+  width: 400px;
+  height: 400px;
+  background: rgba(163, 136, 232, 0.4);
+  top: -100px;
+  left: -100px;
+}
+
+.app-layout::after {
+  width: 300px;
+  height: 300px;
+  background: rgba(209, 196, 245, 0.5);
+  bottom: -50px;
+  right: -50px;
+}
+
+@media (min-width: 768px) {
+  .app-layout {
+    flex-direction: row;
+  }
+}
+
+.main-content {
+  flex: 1;
+  padding: 1.5rem;
+  overflow-y: auto;
+  padding-bottom: 6rem; /* Space for mobile bottom nav */
+  z-index: 1;
+}
+
+@media (min-width: 768px) {
+  .main-content {
+    padding: 3rem;
+    padding-bottom: 3rem;
+  }
+}
+
+/* Page transitions wrapper */
+.page-wrapper {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}

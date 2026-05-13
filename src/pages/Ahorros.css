@@ -1,0 +1,158 @@
+.savings-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .savings-grid {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+}
+
+.saving-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Card decoration */
+.saving-card::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  width: 100px;
+  height: 100px;
+  background: radial-gradient(circle, rgba(163, 136, 232, 0.2) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: 0;
+}
+
+.saving-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+.saving-icon-wrapper {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(163, 136, 232, 0.3);
+}
+
+.saving-header h3 {
+  font-size: 1.3rem;
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.saving-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  position: relative;
+  z-index: 1;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detail-row .label {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.detail-row .value {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.meta-row {
+  padding-top: 0.8rem;
+  border-top: 1px dashed rgba(163, 136, 232, 0.2);
+}
+
+.view-target-group, .edit-target-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.target-input {
+  width: 100px;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--primary-light);
+  font-weight: 600;
+}
+
+.saving-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.primary-bg {
+  background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+}
+
+.remaining-text {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: right;
+  font-style: italic;
+}
+
+.contribution-action {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+  position: relative;
+  z-index: 1;
+}
+
+.contribution-action input {
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border-radius: 30px;
+  border: 1px solid rgba(163, 136, 232, 0.3);
+  background: rgba(255, 255, 255, 0.8);
+  transition: all 0.3s;
+}
+
+.contribution-action input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(163, 136, 232, 0.2);
+}
+
+.small-btn {
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
