@@ -9,7 +9,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem('pareja_app_user');
+    const savedUser = sessionStorage.getItem('pareja_app_user');
     if (savedUser) {
       setCurrentUser(JSON.parse(savedUser));
     }
@@ -23,7 +23,7 @@ export const AuthProvider = ({ children }) => {
     if (validUsers.includes(username) && password === validPassword) {
       const user = { name: username };
       setCurrentUser(user);
-      localStorage.setItem('pareja_app_user', JSON.stringify(user));
+      sessionStorage.setItem('pareja_app_user', JSON.stringify(user));
       return true;
     }
     return false;
@@ -31,7 +31,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     setCurrentUser(null);
-    localStorage.removeItem('pareja_app_user');
+    sessionStorage.removeItem('pareja_app_user');
   };
 
   const value = {

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Receipt, Coffee, ShoppingBag, Car, Home as HomeIcon, Zap } from 'lucide-react';
+import { Plus, Receipt, Coffee, ShoppingBag, Car, Home as HomeIcon, Zap, Trash2 } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import './Gastos.css';
@@ -15,7 +15,7 @@ const categories = [
 ];
 
 const Gastos = () => {
-  const { expenses, addExpense, totalExpenses, income } = useData();
+  const { expenses, addExpense, deleteExpense, totalExpenses } = useData();
   const { currentUser } = useAuth();
   
   const [amount, setAmount] = useState('');
@@ -146,6 +146,13 @@ const Gastos = () => {
                   <div className="expense-amount danger-text">
                     -${parseFloat(expense.amount).toLocaleString('es-AR')}
                   </div>
+                  <button 
+                    className="delete-expense-btn"
+                    onClick={() => deleteExpense(expense.id)}
+                    title="Eliminar gasto"
+                  >
+                    <Trash2 size={18} />
+                  </button>
                 </motion.div>
               ))
             )}

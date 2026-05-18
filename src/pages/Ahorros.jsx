@@ -1,20 +1,44 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plane, Car, Home as HomeIcon, Plus, Edit2, Check } from 'lucide-react';
+import { Plane, Car, Home as HomeIcon, Plus, Edit2, Check, Trash2, Heart, Gift, Coffee, ShoppingBag, Zap, Briefcase } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import './Ahorros.css';
 
 const iconMap = {
   Plane,
   Car,
-  Home: HomeIcon
+  Home: HomeIcon,
+  Heart,
+  Gift,
+  Coffee,
+  ShoppingBag,
+  Zap,
+  Briefcase
 };
 
+const iconOptions = [
+  { id: 'Plane', icon: Plane, label: 'Viaje' },
+  { id: 'Car', icon: Car, label: 'Auto' },
+  { id: 'Home', icon: HomeIcon, label: 'Casa' },
+  { id: 'Heart', icon: Heart, label: 'Salud' },
+  { id: 'Gift', icon: Gift, label: 'Regalo' },
+  { id: 'Coffee', icon: Coffee, label: 'Ocio' },
+  { id: 'ShoppingBag', icon: ShoppingBag, label: 'Compras' },
+  { id: 'Zap', icon: Zap, label: 'Servicios' },
+  { id: 'Briefcase', icon: Briefcase, label: 'Trabajo' }
+];
+
 const Ahorros = () => {
-  const { savings, addSavingContribution, updateSavingTarget } = useData();
+  const { savings, addSavingContribution, updateSavingTarget, addSaving, deleteSaving } = useData();
   const [contributions, setContributions] = useState({});
   const [editingTarget, setEditingTarget] = useState(null);
   const [tempTarget, setTempTarget] = useState('');
+  
+  // States for new saving goal
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newTarget, setNewTarget] = useState('');
+  const [newIcon, setNewIcon] = useState('Plane');
 
   const handleContributionChange = (id, value) => {
     setContributions(prev => ({ ...prev, [id]: value }));
@@ -34,15 +58,41 @@ const Ahorros = () => {
   };
 
   const saveTarget = (id) => {
-    if (tempTarget && !isNaN(tempTarget) && Number(tempTarget) > 0) {
-      updateSavingTarget(id, tempTarget);
+    const val = parseFloat(tempTarget);
+    if (!isNaN(val)) {
+      updateSavingTarget(id, val);
     }
     setEditingTarget(null);
   };
 
+  const handleCreateSaving = (e) => {
+    e.preventDefault();
+    if (newName && newTarget) {
+      addSaving({
+        name: newName,
+        target: parseFloat(newTarget),
+        icon: newIcon,
+        current: 0
+      });
+      setNewName('');
+      setNewTarget('');
+      setShowAddForm(false);
+    }
+  };
+
   const cardVariants = {
-    hidden: { opacity: 0, scale: 0.95 },
-    visible: { opacity: 1, scale: 1 }
+    hidden: { opacity: 0, y: 20, scale: 0.95 },
+    visible: { 
+      opacity: 1, 
+      y: 0, 
+      scale: 1,
+      transition: { duration: 0.4, ease: "easeOut" }
+    },
+    hover: {
+      y: -10,
+      scale: 1.02,
+      transition: { duration: 0.3 }
+    }
   };
 
   return (
@@ -67,13 +117,22 @@ const Ahorros = () => {
               variants={cardVariants}
               initial="hidden"
               animate="visible"
-              transition={{ delay: index * 0.1, duration: 0.4 }}
+              whileHover="hover"
+              transition={{ delay: index * 0.1 }}
+              layout
             >
               <div className="saving-header">
                 <div className="saving-icon-wrapper">
                   <Icon size={28} />
                 </div>
                 <h3>{saving.name}</h3>
+                <button 
+                  className="delete-saving-btn"
+                  onClick={() => deleteSaving(saving.id)}
+                  title="Eliminar meta de ahorro"
+                >
+                  <Trash2 size={16} />
+                </button>
               </div>
 
               <div className="saving-details">
@@ -144,6 +203,77 @@ const Ahorros = () => {
             </motion.div>
           );
         })}
+
+        {/* Add New Saving Goal Button/Form */}
+        {!showAddForm ? (
+          <motion.button 
+            className="glass-panel add-saving-card"
+            onClick={() => setShowAddForm(true)}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <div className="add-icon-wrapper">
+              <Plus size={32} />
+            </div>
+            <span>Nueva Meta de Ahorro</span>
+          </motion.button>
+        ) : (
+          <motion.div 
+            className="glass-panel saving-card add-form-card"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+          >
+            <div className="saving-header">
+              <h3>Configurar Meta</h3>
+              <button className="close-btn" onClick={() => setShowAddForm(false)}>×</button>
+            </div>
+            
+            <form onSubmit={handleCreateSaving} className="add-saving-form">
+              <div className="form-group">
+                <label>Nombre</label>
+                <input 
+                  type="text" 
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="Ej. Boda"
+                  required
+                />
+              </div>
+              
+              <div className="form-group">
+                <label>Meta ($)</label>
+                <input 
+                  type="number" 
+                  value={newTarget}
+                  onChange={(e) => setNewTarget(e.target.value)}
+                  placeholder="0.00"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Icono</label>
+                <div className="icon-selector">
+                  {iconOptions.map(opt => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`icon-opt ${newIcon === opt.id ? 'active' : ''}`}
+                      onClick={() => setNewIcon(opt.id)}
+                      title={opt.label}
+                    >
+                      <opt.icon size={20} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button type="submit" className="btn-primary w-100">
+                Crear Meta
+              </button>
+            </form>
+          </motion.div>
+        )}
       </div>
     </div>
   );

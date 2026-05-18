@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, CheckCircle2, Circle, Trash2, Target } from 'lucide-react';
 import { useData } from '../context/DataContext';

@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard';
 import Gastos from './pages/Gastos';
 import Ahorros from './pages/Ahorros';
 import Metas from './pages/Metas';
+import Historial from './pages/Historial';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -26,6 +27,7 @@ function App() {
               <Route path="gastos" element={<Gastos />} />
               <Route path="ahorros" element={<Ahorros />} />
               <Route path="metas" element={<Metas />} />
+              <Route path="historial" element={<Historial />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

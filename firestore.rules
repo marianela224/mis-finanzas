@@ -1,7 +1,31 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
+
+    // Colecciones compartidas de la pareja
+    // La app usa autenticación propia (usuario/contraseña local),
+    // por eso permitimos lectura/escritura abierta en estas colecciones.
+    match /global/{docId} {
+      allow read, write: if true;
+    }
+
+    match /expenses/{docId} {
+      allow read, write: if true;
+    }
+
+    match /savings/{docId} {
+      allow read, write: if true;
+    }
+
+    match /goals/{docId} {
+      allow read, write: if true;
+    }
+
+    match /extraIncomes/{docId} {
+      allow read, write: if true;
+    }
+
+    match /history/{docId} {
       allow read, write: if true;
     }
   }
