@@ -2,9 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Colecciones compartidas de la pareja
-    // La app usa autenticación propia (usuario/contraseña local),
-    // por eso permitimos lectura/escritura abierta en estas colecciones.
+    // Reglas para multi-usuario
+    match /couples/{coupleId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == coupleId;
+    }
+
+    // Reglas Legacy (permitir lectura para la migración)
+    // Una vez migrados los datos, estas colecciones se pueden eliminar.
     match /global/{docId} {
       allow read, write: if true;
     }

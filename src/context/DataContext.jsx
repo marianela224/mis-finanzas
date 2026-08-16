@@ -13,12 +13,12 @@ import {
   query,
   orderBy
 } from 'firebase/firestore';
+import { useAuth } from './AuthContext';
 
 const DataContext = createContext();
 
 export const useData = () => useContext(DataContext);
 
-// Valores por defecto de ahorros (se muestran inmediatamente mientras carga Firebase)
 const DEFAULT_SAVINGS = [
   { id: 'ahorro-viajes', name: 'Viajes', target: 5000, current: 0, icon: 'Plane', order: 1 },
   { id: 'ahorro-auto',   name: 'Auto',   target: 15000, current: 0, icon: 'Car',   order: 2 },
@@ -26,6 +26,7 @@ const DEFAULT_SAVINGS = [
 ];
 
 export const DataProvider = ({ children }) => {
+  const { currentUser } = useAuth();
   const [data, setData] = useState({
     income: 0,
     balance: 0,
@@ -37,19 +38,38 @@ export const DataProvider = ({ children }) => {
     goals: []
   });
   const [loading, setLoading] = useState(true);
-  const listenersReadyRef = { current: 0 }; // Usamos una referencia para evitar renderizados innecesarios del contador
 
   useEffect(() => {
+    if (!currentUser) {
+      setLoading(false);
+      setData({
+        income: 0,
+        balance: 0,
+        currentMonth: '',
+        expenses: [],
+        extraIncomes: [],
+        history: [],
+        savings: DEFAULT_SAVINGS,
+        goals: []
+      });
+      return;
+    }
+
+    setLoading(true);
+    const uid = currentUser.uid;
     const unsubscribes = [];
     const TOTAL_LISTENERS = 6;
+    let listenersReady = 0;
 
     const markReady = () => {
-      listenersReadyRef.current += 1;
-      if (listenersReadyRef.current >= TOTAL_LISTENERS) setLoading(false);
+      listenersReady += 1;
+      if (listenersReady >= TOTAL_LISTENERS) setLoading(false);
     };
 
-    // --- Global: Ingresos y Saldo ---
-    const unsubGlobal = onSnapshot(collection(db, 'global'), 
+    const coupleRef = doc(db, 'couples', uid);
+
+    // --- Global ---
+    const unsubGlobal = onSnapshot(collection(coupleRef, 'global'), 
       (snapshot) => {
         let newGlobal = { income: 0, balance: 0, currentMonth: '' };
         snapshot.forEach((d) => {
@@ -65,7 +85,7 @@ export const DataProvider = ({ children }) => {
     unsubscribes.push(unsubGlobal);
 
     // --- Gastos ---
-    const expensesQuery = query(collection(db, 'expenses'), orderBy('date', 'desc'));
+    const expensesQuery = query(collection(coupleRef, 'expenses'), orderBy('date', 'desc'));
     const unsubExpenses = onSnapshot(expensesQuery, 
       (snapshot) => {
         const expenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -77,7 +97,7 @@ export const DataProvider = ({ children }) => {
     unsubscribes.push(unsubExpenses);
 
     // --- Metas ---
-    const goalsQuery = query(collection(db, 'goals'), orderBy('createdAt', 'desc'));
+    const goalsQuery = query(collection(coupleRef, 'goals'), orderBy('createdAt', 'desc'));
     const unsubGoals = onSnapshot(goalsQuery, 
       (snapshot) => {
         const goals = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -89,19 +109,17 @@ export const DataProvider = ({ children }) => {
     unsubscribes.push(unsubGoals);
 
     // --- Ahorros ---
-    const unsubSavings = onSnapshot(collection(db, 'savings'), 
+    const unsubSavings = onSnapshot(collection(coupleRef, 'savings'), 
       async (snapshot) => {
         if (snapshot.empty) {
-          // Base de datos vacía: inicializar con datos por defecto
           for (const saving of DEFAULT_SAVINGS) {
             const { id, ...dataToSave } = saving;
             try {
-              await setDoc(doc(db, 'savings', id), dataToSave);
+              await setDoc(doc(coupleRef, 'savings', id), dataToSave);
             } catch (e) {
               console.error('Error guardando ahorro inicial:', e);
             }
           }
-          // El propio listener recibirá el update cuando se guarden
         } else {
           const savings = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
           savings.sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -114,7 +132,7 @@ export const DataProvider = ({ children }) => {
     unsubscribes.push(unsubSavings);
 
     // --- Ingresos Extra ---
-    const unsubExtra = onSnapshot(collection(db, 'extraIncomes'), 
+    const unsubExtra = onSnapshot(collection(coupleRef, 'extraIncomes'), 
       (snapshot) => {
         const extraIncomes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         setData(prev => ({ ...prev, extraIncomes }));
@@ -125,7 +143,7 @@ export const DataProvider = ({ children }) => {
     unsubscribes.push(unsubExtra);
 
     // --- Historial ---
-    const historyQuery = query(collection(db, 'history'), orderBy('timestamp', 'desc'));
+    const historyQuery = query(collection(coupleRef, 'history'), orderBy('timestamp', 'desc'));
     const unsubHistory = onSnapshot(historyQuery, 
       (snapshot) => {
         const history = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -136,39 +154,47 @@ export const DataProvider = ({ children }) => {
     );
     unsubscribes.push(unsubHistory);
 
-    // Failsafe: si Firebase tarda más de 5 segundos en responder, quitar el loading
     const failsafeTimer = setTimeout(() => setLoading(false), 5000);
 
     return () => {
       clearTimeout(failsafeTimer);
       unsubscribes.forEach(unsub => unsub());
     };
-  }, []);
+  }, [currentUser]);
 
-  // ─── Acciones ──────────────────────────────────────────────
+  // Helpers para generar referencias correctas
+  const getGlobalDoc = (id) => doc(db, 'couples', currentUser.uid, 'global', id);
+  const getCol = (colName) => collection(db, 'couples', currentUser.uid, colName);
+  const getColDoc = (colName, id) => doc(db, 'couples', currentUser.uid, colName, id);
 
   const updateIncome = async (amount) => {
-    await setDoc(doc(db, 'global', 'income'), { value: parseFloat(amount) || 0 });
+    if(!currentUser) return;
+    await setDoc(getGlobalDoc('income'), { value: parseFloat(amount) || 0 });
   };
 
   const updateBalance = async (amount) => {
-    await setDoc(doc(db, 'global', 'balance'), { value: parseFloat(amount) || 0 });
+    if(!currentUser) return;
+    await setDoc(getGlobalDoc('balance'), { value: parseFloat(amount) || 0 });
   };
 
   const addExpense = async (expense) => {
-    await addDoc(collection(db, 'expenses'), expense);
+    if(!currentUser) return;
+    await addDoc(getCol('expenses'), expense);
   };
 
   const deleteExpense = async (id) => {
-    await deleteDoc(doc(db, 'expenses', id));
+    if(!currentUser) return;
+    await deleteDoc(getColDoc('expenses', id));
   };
 
   const updateCurrentMonth = async (monthName) => {
-    await setDoc(doc(db, 'global', 'month'), { name: monthName });
+    if(!currentUser) return;
+    await setDoc(getGlobalDoc('month'), { name: monthName });
   };
 
   const addExtraIncome = async (extra) => {
-    await addDoc(collection(db, 'extraIncomes'), {
+    if(!currentUser) return;
+    await addDoc(getCol('extraIncomes'), {
       ...extra,
       amount: parseFloat(extra.amount) || 0,
       date: new Date().toISOString()
@@ -176,16 +202,17 @@ export const DataProvider = ({ children }) => {
   };
 
   const deleteExtraIncome = async (id) => {
-    await deleteDoc(doc(db, 'extraIncomes', id));
+    if(!currentUser) return;
+    await deleteDoc(getColDoc('extraIncomes', id));
   };
 
   const closeMonth = async () => {
+    if(!currentUser) return;
     const totalExtra = data.extraIncomes.reduce((sum, i) => sum + (parseFloat(i.amount) || 0), 0);
     const totalInc = (parseFloat(data.income) || 0) + totalExtra;
     const totalExp = data.expenses.reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
     
-    // 1. Guardar en el historial
-    await addDoc(collection(db, 'history'), {
+    await addDoc(getCol('history'), {
       month: data.currentMonth,
       income: totalInc,
       expenses: totalExp,
@@ -193,32 +220,29 @@ export const DataProvider = ({ children }) => {
       timestamp: new Date().toISOString()
     });
 
-    // 2. Limpiar gastos del mes actual
-    const expenseDocs = await getDocs(collection(db, 'expenses'));
+    const expenseDocs = await getDocs(getCol('expenses'));
     for (const d of expenseDocs.docs) {
-      await deleteDoc(doc(db, 'expenses', d.id));
+      await deleteDoc(d.ref);
     }
 
-    // 3. Limpiar ingresos extra del mes actual
-    const extraDocs = await getDocs(collection(db, 'extraIncomes'));
+    const extraDocs = await getDocs(getCol('extraIncomes'));
     for (const d of extraDocs.docs) {
-      await deleteDoc(doc(db, 'extraIncomes', d.id));
+      await deleteDoc(d.ref);
     }
-
-    console.log('Mes cerrado con éxito.');
   };
 
   const addSavingContribution = async (id, amount) => {
-    await updateDoc(doc(db, 'savings', id), {
+    if(!currentUser) return;
+    await updateDoc(getColDoc('savings', id), {
       current: increment(parseFloat(amount) || 0)
     });
   };
 
   const addSaving = async (savingData) => {
+    if(!currentUser) return;
     const { id, ...dataToSave } = savingData;
-    // Si no tiene id, generamos uno basado en el nombre
     const docId = id || `saving-${Date.now()}`;
-    await setDoc(doc(db, 'savings', docId), {
+    await setDoc(getColDoc('savings', docId), {
       ...dataToSave,
       current: dataToSave.current || 0,
       order: dataToSave.order || (data.savings.length + 1)
@@ -226,17 +250,20 @@ export const DataProvider = ({ children }) => {
   };
 
   const deleteSaving = async (id) => {
-    await deleteDoc(doc(db, 'savings', id));
+    if(!currentUser) return;
+    await deleteDoc(getColDoc('savings', id));
   };
 
   const updateSavingTarget = async (id, newTarget) => {
-    await updateDoc(doc(db, 'savings', id), {
+    if(!currentUser) return;
+    await updateDoc(getColDoc('savings', id), {
       target: parseFloat(newTarget) || 0
     });
   };
 
   const addGoal = async (title) => {
-    await addDoc(collection(db, 'goals'), {
+    if(!currentUser) return;
+    await addDoc(getCol('goals'), {
       title,
       completed: false,
       createdAt: new Date().toISOString()
@@ -244,19 +271,19 @@ export const DataProvider = ({ children }) => {
   };
 
   const toggleGoal = async (id) => {
+    if(!currentUser) return;
     const goal = data.goals.find(g => g.id === id);
     if (goal) {
-      await updateDoc(doc(db, 'goals', id), {
+      await updateDoc(getColDoc('goals', id), {
         completed: !goal.completed
       });
     }
   };
 
   const deleteGoal = async (id) => {
-    await deleteDoc(doc(db, 'goals', id));
+    if(!currentUser) return;
+    await deleteDoc(getColDoc('goals', id));
   };
-
-  // ─── Cálculos derivados ───────────────────────────────────
 
   const totalExtraIncome = data.extraIncomes.reduce(
     (sum, inc) => sum + (parseFloat(inc.amount) || 0), 0
@@ -313,7 +340,7 @@ export const DataProvider = ({ children }) => {
             animation: 'spin 1s linear infinite'
           }} />
           <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-          <p style={{ fontFamily: 'Inter, sans-serif', fontWeight: 500 }}>Conectando con la nube...</p>
+          <p style={{ fontFamily: 'Inter, sans-serif', fontWeight: 500 }}>Cargando datos de la pareja...</p>
         </div>
       )}
     </DataContext.Provider>

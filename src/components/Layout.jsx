@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import './Layout.css';
 
 const Layout = () => {
-  const { currentUser, logout } = useAuth();
+  const { currentUser, coupleData, logout } = useAuth();
 
   const navItems = [
     { path: '/', icon: <LayoutDashboard size={24} />, label: 'Dashboard' },
@@ -27,7 +27,7 @@ const Layout = () => {
         </div>
         
         <div className="user-greeting">
-          Hola, <span>{currentUser?.name}</span>
+          Hola, <span>{coupleData ? `${coupleData.person1} & ${coupleData.person2}` : 'Cargando...'}</span>
         </div>
 
         <div className="nav-links">

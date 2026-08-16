@@ -1,51 +1,56 @@
 .app-layout {
   display: flex;
   min-height: 100vh;
+  position: relative;
+  z-index: 1;
 }
 
-/* Sidebar Desktop */
+/* Sidebar Desktop - Floating Glassmorphism */
 .sidebar {
   width: 280px;
-  background: white;
-  border-right: 1px solid rgba(142, 110, 219, 0.08);
+  background: var(--bg-surface);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-right: var(--glass-border);
   display: flex;
   flex-direction: column;
   padding: 3rem 1.5rem;
   position: fixed;
   height: 100vh;
   z-index: 100;
-  box-shadow: 10px 0 40px rgba(142, 110, 219, 0.03);
+  overflow-y: auto;
+  box-shadow: 20px 0 40px rgba(0, 0, 0, 0.2);
 }
 
 .logo-area {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 3rem;
+  margin-bottom: 2.5rem;
   padding: 0 0.8rem;
 }
 
 .logo-icon {
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-  color: white;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  background: linear-gradient(135deg, var(--neon-mint), var(--neon-violet));
+  color: #fff;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 16px rgba(142, 110, 219, 0.25);
+  box-shadow: var(--shadow-glow-mint);
   flex-shrink: 0;
+  position: relative;
 }
 
 .app-title {
-  font-size: 1.4rem;
+  font-size: 1.5rem;
   font-weight: 800;
-  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--text-main);
   line-height: 1.1;
   white-space: nowrap;
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
 }
 
 .user-greeting {
@@ -54,11 +59,18 @@
   color: var(--text-muted);
   margin-bottom: 2.5rem;
   padding: 0 0.8rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .user-greeting span {
   font-weight: 700;
-  color: var(--primary-dark);
+  color: var(--neon-mint);
+  text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+  display: block;
+  margin-top: 0.2rem;
 }
 
 .nav-links {
@@ -73,24 +85,38 @@
   align-items: center;
   gap: 1.2rem;
   padding: 1rem 1.2rem;
-  text-decoration: none !important; /* Remove underscores */
+  text-decoration: none !important;
   color: var(--text-muted);
-  border-radius: 14px;
+  border-radius: 16px;
   font-weight: 600;
   font-size: 1rem;
   transition: var(--transition-smooth);
+  position: relative;
+  overflow: hidden;
 }
 
 .nav-item:hover {
-  background: rgba(142, 110, 219, 0.05);
-  color: var(--primary);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
   transform: translateX(8px);
 }
 
 .nav-item.active {
-  background: linear-gradient(135deg, rgba(142, 110, 219, 0.12), rgba(142, 110, 219, 0.06));
-  color: var(--primary);
-  box-shadow: inset 0 0 0 1px rgba(142, 110, 219, 0.2);
+  background: rgba(127, 0, 255, 0.15);
+  color: var(--text-main);
+  border: 1px solid rgba(127, 0, 255, 0.3);
+  box-shadow: inset 0 0 20px rgba(127, 0, 255, 0.1);
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 4px;
+  background: var(--neon-violet);
+  box-shadow: 0 0 10px var(--neon-violet);
 }
 
 .nav-icon {
@@ -103,7 +129,8 @@
 
 .nav-item.active .nav-icon {
   transform: scale(1.1);
-  color: var(--primary);
+  color: var(--neon-mint);
+  filter: drop-shadow(0 0 8px var(--neon-mint));
 }
 
 .logout-btn {
@@ -112,16 +139,19 @@
   gap: 1.2rem;
   padding: 1.2rem;
   color: var(--danger);
-  border-radius: 14px;
+  border-radius: 16px;
   font-weight: 600;
   margin-top: auto;
   transition: var(--transition-smooth);
   width: 100%;
   text-align: left;
+  border: 1px solid transparent;
 }
 
 .logout-btn:hover {
-  background: rgba(255, 77, 79, 0.05);
+  background: rgba(255, 0, 127, 0.1);
+  border-color: rgba(255, 0, 127, 0.3);
+  box-shadow: 0 0 15px rgba(255, 0, 127, 0.2);
   transform: translateX(8px);
 }
 
@@ -130,16 +160,16 @@
   flex: 1;
   padding: 3rem;
   margin-left: 280px;
-  max-width: 1400px;
+  max-width: 1600px;
 }
 
 .page-wrapper {
-  animation: fadeIn 0.5s ease-out;
+  animation: fadeIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* Bottom Nav Mobile */
@@ -149,14 +179,14 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  padding: 0.8rem 1rem 2rem;
+  background: rgba(11, 15, 25, 0.8);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  padding: 1rem 1rem 2rem;
   justify-content: space-around;
-  border-top: 1px solid rgba(142, 110, 219, 0.1);
+  border-top: var(--glass-border);
   z-index: 1000;
-  box-shadow: 0 -10px 40px rgba(0,0,0,0.05);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
 }
 
 .bottom-item {
@@ -173,12 +203,13 @@
 }
 
 .bottom-item.active {
-  color: var(--primary);
+  color: var(--neon-mint);
+  text-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
 }
 
 .bottom-item.active .nav-icon {
   transform: translateY(-5px);
-  color: var(--primary);
+  color: var(--neon-mint);
 }
 
 .bottom-label {

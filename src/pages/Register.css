@@ -1,0 +1,2 @@
+/* We can just reuse Login.css since we use the same classes */
+@import './Login.css';

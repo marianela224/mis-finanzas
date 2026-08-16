@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Receipt, Coffee, ShoppingBag, Car, Home as HomeIcon, Zap, Trash2 } from 'lucide-react';
+import { Plus, Receipt, Coffee, ShoppingBag, Car, Home as HomeIcon, Zap, Trash2, User } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import './Gastos.css';
@@ -16,22 +16,29 @@ const categories = [
 
 const Gastos = () => {
   const { expenses, addExpense, deleteExpense, totalExpenses } = useData();
-  const { currentUser } = useAuth();
+  const { coupleData } = useAuth();
   
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('comida');
+  const [expenseUser, setExpenseUser] = useState('');
+
+  useEffect(() => {
+    if (coupleData && !expenseUser) {
+      setExpenseUser(coupleData.person1);
+    }
+  }, [coupleData, expenseUser]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!amount || !description) return;
+    if (!amount || !description || !expenseUser) return;
 
     addExpense({
       amount,
       description,
       category,
       date: new Date().toISOString(),
-      user: currentUser.name
+      user: expenseUser
     });
 
     setAmount('');
@@ -102,6 +109,30 @@ const Gastos = () => {
               </div>
             </div>
 
+            {coupleData && (
+              <div className="form-group">
+                <label>¿Quién hizo el gasto?</label>
+                <div className="category-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                  <button
+                    type="button"
+                    className={`category-btn ${expenseUser === coupleData.person1 ? 'active' : ''}`}
+                    onClick={() => setExpenseUser(coupleData.person1)}
+                  >
+                    <User size={20} />
+                    <span>{coupleData.person1}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`category-btn ${expenseUser === coupleData.person2 ? 'active' : ''}`}
+                    onClick={() => setExpenseUser(coupleData.person2)}
+                  >
+                    <User size={20} />
+                    <span>{coupleData.person2}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
             <button type="submit" className="btn-primary w-100">
               <Plus size={20} /> Registrar Gasto
             </button>
@@ -140,7 +171,7 @@ const Gastos = () => {
                   <div className="expense-details">
                     <h4>{expense.description}</h4>
                     <span className="expense-meta">
-                      {new Date(expense.date).toLocaleDateString('es-AR')} • Por {expense.user}
+                      {new Date(expense.date).toLocaleDateString('es-AR')} • Por {expense.user || 'Pareja'}
                     </span>
                   </div>
                   <div className="expense-amount danger-text">

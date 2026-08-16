@@ -1,160 +1,229 @@
-.metas-layout {
-  display: grid;
-  grid-template-columns: 1fr;
+.metas-container {
+  display: flex;
+  flex-direction: column;
   gap: 2rem;
 }
 
-@media (min-width: 992px) {
-  .metas-layout {
-    grid-template-columns: 1fr 1.5fr;
-  }
+.metas-layout {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 2rem;
+  align-items: start;
 }
 
-.goals-summary {
+.form-panel {
   padding: 2rem;
-  height: fit-content;
 }
 
-.summary-header {
+.form-panel h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.goal-form {
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
-.target-icon {
-  color: var(--primary-color);
-  background: rgba(163, 136, 232, 0.1);
-  padding: 0.5rem;
-  border-radius: 12px;
-  width: 60px;
-  height: 60px;
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-.summary-header h2 {
-  font-size: 1.4rem;
-  color: var(--primary-dark);
-}
-
-.summary-header p {
+.form-group label {
+  font-weight: 600;
   color: var(--text-muted);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
-.height-lg {
-  height: 12px;
-  border-radius: 6px;
+.form-group input, .form-group textarea {
+  font-size: 1.1rem;
+  width: 100%;
 }
 
-.height-lg .progress-bar-fill {
-  border-radius: 6px;
+.form-group textarea {
+  resize: vertical;
+  min-height: 80px;
 }
 
-.mb-6 { margin-bottom: 2rem; }
+.btn-primary {
+  width: 100%;
+}
 
-.add-goal-form {
+.list-panel {
+  padding: 2rem;
+}
+
+.list-header {
   display: flex;
-  gap: 0.8rem;
-}
-
-.add-goal-form input {
-  flex: 1;
-  padding: 1rem;
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(163, 136, 232, 0.3);
-  background: rgba(255, 255, 255, 0.6);
-  font-size: 1rem;
-  transition: all 0.3s;
-}
-
-.add-goal-form input:focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(163, 136, 232, 0.2);
-}
-
-.icon-only {
-  width: 50px;
-  height: 50px;
-  padding: 0;
-  display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  border-radius: 14px;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding-bottom: 1.5rem;
 }
 
-/* Goals List */
-.goals-list-container {
+.list-header h2 {
+  font-size: 1.5rem;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.goals-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--text-muted);
+  padding: 3rem 0;
+  font-size: 1.1rem;
+}
+
+/* 3D Floating Goal Card */
+.goal-card {
+  padding: 1.5rem;
+  background: rgba(255,255,255,0.02);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255,255,255,0.05);
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  transition: var(--transition-smooth);
+  overflow: hidden;
 }
 
-.empty-goals {
-  text-align: center;
-  padding: 3rem;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.4);
-  border-radius: var(--radius-lg);
-  border: 1px dashed rgba(163, 136, 232, 0.3);
+.goal-card.completed {
+  background: linear-gradient(135deg, rgba(0, 242, 254, 0.05), rgba(0, 242, 254, 0.15));
+  border-color: rgba(0, 242, 254, 0.3);
+  box-shadow: 0 0 20px rgba(0, 242, 254, 0.1);
 }
 
-.goal-item {
+.goal-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(127, 0, 255, 0.15);
+  border-color: rgba(127, 0, 255, 0.3);
+}
+
+.goal-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 1;
+}
+
+.goal-card-header h3 {
+  font-size: 1.2rem;
+  color: var(--text-main);
+  margin-bottom: 0.2rem;
   display: flex;
   align-items: center;
-  padding: 1.2rem;
-  gap: 1rem;
-  transition: all 0.3s;
+  gap: 0.5rem;
 }
 
-.goal-item:hover {
-  transform: translateX(5px);
-  background: rgba(255, 255, 255, 0.9);
-}
-
-.goal-item.completed {
-  opacity: 0.7;
-}
-
-.goal-item.completed .goal-title {
-  text-decoration: line-through;
-  color: var(--text-muted);
-}
-
-.toggle-btn {
-  color: var(--text-muted);
-  transition: transform 0.2s;
-}
-
-.toggle-btn:hover {
-  transform: scale(1.1);
-}
-
-.toggle-btn .success {
+.completed-badge {
+  background: rgba(0, 242, 254, 0.2);
   color: var(--success);
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid rgba(0, 242, 254, 0.4);
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
 }
 
-.toggle-btn .pending {
-  color: var(--primary-light);
-}
-
-.goal-title {
-  flex: 1;
-  font-size: 1.1rem;
-  color: var(--text-main);
-  transition: all 0.3s;
+.goal-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  z-index: 1;
 }
 
 .delete-btn {
-  color: var(--danger);
-  opacity: 0;
+  color: var(--text-muted);
   padding: 0.5rem;
-  border-radius: 8px;
-  transition: all 0.2s;
-}
-
-.goal-item:hover .delete-btn {
-  opacity: 1;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+  z-index: 1;
 }
 
 .delete-btn:hover {
-  background: rgba(242, 139, 130, 0.1);
+  color: var(--danger);
+  background: rgba(255, 0, 127, 0.1);
+  box-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
+}
+
+.goal-status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: auto;
+  z-index: 1;
+}
+
+.goal-dates {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.complete-btn {
+  background: rgba(0, 242, 254, 0.1);
+  color: var(--success);
+  border: 1px solid rgba(0, 242, 254, 0.3);
+  padding: 0.8rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.complete-btn:hover {
+  background: var(--success);
+  color: white;
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.5);
+}
+
+.completed-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--success);
+  font-weight: 700;
+  padding: 0.8rem;
+  background: rgba(0, 242, 254, 0.1);
+  border-radius: var(--radius-sm);
+  text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+}
+
+/* Floating 3D Graphic */
+.goal-card::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  width: 100px;
+  height: 100px;
+  background: radial-gradient(circle, rgba(127,0,255,0.2) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 991px) {
+  .metas-layout {
+    grid-template-columns: 1fr;
+  }
 }

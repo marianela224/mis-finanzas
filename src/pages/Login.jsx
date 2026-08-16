@@ -1,30 +1,34 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Heart, Lock, User } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
+import { Heart, Lock, Mail } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import './Login.css';
 
 const Login = () => {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const success = login(username, password);
-    if (success) {
+    setError('');
+    setLoading(true);
+    try {
+      await login(email, password);
       navigate('/');
-    } else {
-      setError('Credenciales incorrectas. Intenta de nuevo.');
+    } catch (err) {
+      console.error(err);
+      setError('Credenciales incorrectas o usuario no encontrado.');
     }
+    setLoading(false);
   };
 
   return (
     <div className="login-container">
-      {/* Decorative background blobs */}
       <div className="blob blob-1"></div>
       <div className="blob blob-2"></div>
       <div className="blob blob-3"></div>
@@ -43,7 +47,7 @@ const Login = () => {
             <Heart size={48} fill="var(--primary-color)" color="var(--primary-color)" />
           </motion.div>
           <h2>Nuestra Finanza</h2>
-          <p>Exclusivo para Marianela y Vanina</p>
+          <p>Ingresa a tu espacio seguro</p>
         </div>
 
         {error && (
@@ -58,16 +62,14 @@ const Login = () => {
 
         <form onSubmit={handleSubmit} className="login-form">
           <div className="input-group">
-            <User className="input-icon" size={20} />
-            <select 
-              value={username} 
-              onChange={(e) => setUsername(e.target.value)}
+            <Mail className="input-icon" size={20} />
+            <input 
+              type="email" 
+              placeholder="Correo de la pareja" 
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
-            >
-              <option value="" disabled>Selecciona tu usuario</option>
-              <option value="Marianela">Marianela</option>
-              <option value="Vanina">Vanina</option>
-            </select>
+            />
           </div>
 
           <div className="input-group">
@@ -81,10 +83,17 @@ const Login = () => {
             />
           </div>
 
-          <button type="submit" className="btn-primary login-btn">
-            Entrar a nuestro espacio
+          <button type="submit" className="btn-primary login-btn" disabled={loading}>
+            {loading ? 'Iniciando...' : 'Entrar a nuestro espacio'}
           </button>
         </form>
+
+        <div className="register-link-container">
+          <p>¿No tienen una cuenta?</p>
+          <Link to="/register">
+            Registrar nueva pareja
+          </Link>
+        </div>
       </motion.div>
     </div>
   );

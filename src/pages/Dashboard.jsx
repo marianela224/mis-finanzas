@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Wallet, TrendingDown, Target, Edit2, Check, Plus, Trash2, Calendar, Archive } from 'lucide-react';
+import { Wallet, TrendingDown, Target, Edit2, Check, Plus, Trash2, Calendar, Archive, Users } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import { useAuth } from '../context/AuthContext';
 import './Dashboard.css';
 
 const Dashboard = () => {
@@ -25,6 +26,8 @@ const Dashboard = () => {
     deleteExpense
   } = useData();
 
+  const { coupleData } = useAuth();
+
   const [isEditingBalance, setIsEditingBalance] = useState(false);
   const [isEditingIncome, setIsEditingIncome] = useState(false);
   const [isEditingMonth, setIsEditingMonth] = useState(false);
@@ -37,8 +40,6 @@ const Dashboard = () => {
   const [extraAmount, setExtraAmount] = useState('');
   const [extraDesc, setExtraDesc] = useState('');
 
-  // Sincronizar estados temporales cuando los datos cambian en la base de datos
-  // pero solo si no estamos editando actualmente para no interrumpir al usuario
   useEffect(() => {
     if (!isEditingBalance) setTempBalance(balance);
   }, [balance, isEditingBalance]);
@@ -82,7 +83,6 @@ const Dashboard = () => {
     }
   };
 
-  // Calculate total savings progress
   const totalSavingsTarget = savings.reduce((sum, s) => sum + parseFloat(s.target), 0);
   const totalSavingsCurrent = savings.reduce((sum, s) => sum + parseFloat(s.current), 0);
   const savingsProgress = totalSavingsTarget > 0 ? (totalSavingsCurrent / totalSavingsTarget) * 100 : 0;
@@ -103,6 +103,7 @@ const Dashboard = () => {
     hover: {
       y: -10,
       scale: 1.02,
+      boxShadow: "0 30px 60px -10px rgba(0, 0, 0, 0.6), 0 0 30px rgba(127, 0, 255, 0.15)",
       transition: { duration: 0.4, ease: "easeOut" }
     }
   };
@@ -164,7 +165,7 @@ const Dashboard = () => {
         >
           <div className="card-header">
             <Wallet className="card-icon" size={24} />
-            <h3>Saldo</h3>
+            <h3>Saldo Disponible</h3>
           </div>
           <div className="card-amount main-amount">
             ${availableBalance.toLocaleString('es-AR')}
@@ -242,7 +243,7 @@ const Dashboard = () => {
                   onChange={(e) => setExtraAmount(e.target.value)}
                   required
                 />
-                <button type="submit" className="success-text"><Check size={16} /></button>
+                <button type="submit" className="icon-btn success"><Check size={16} /></button>
               </form>
             )}
 
@@ -272,9 +273,9 @@ const Dashboard = () => {
           </div>
         </motion.div>
 
-        {/* Expenses Card */}
+        {/* Shared Wallet Widget */}
         <motion.div 
-          className="glass-panel summary-card expenses-card"
+          className="glass-panel shared-wallet-widget"
           variants={cardVariants}
           initial="hidden"
           animate="visible"
@@ -282,8 +283,31 @@ const Dashboard = () => {
           transition={{ delay: 0.1 }}
           layout
         >
+          <div className="wallet-profiles">
+            <div className="profile-icon profile-1">
+              {coupleData?.person1 ? coupleData.person1.charAt(0).toUpperCase() : 'P1'}
+            </div>
+            <div className="connection-line"></div>
+            <div className="profile-icon profile-2">
+              {coupleData?.person2 ? coupleData.person2.charAt(0).toUpperCase() : 'P2'}
+            </div>
+          </div>
+          <div className="wallet-label">Billetera Compartida</div>
+          <div className="wallet-subtitle">Conectados y sincronizados</div>
+        </motion.div>
+
+        {/* Expenses Card */}
+        <motion.div 
+          className="glass-panel summary-card expenses-card"
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          whileHover="hover"
+          transition={{ delay: 0.2 }}
+          layout
+        >
           <div className="card-header">
-            <TrendingDown className="card-icon danger" size={24} />
+            <TrendingDown className="card-icon danger-text" size={24} />
             <h3>Gastos del Mes</h3>
           </div>
           <div className="card-amount danger-text">
@@ -311,11 +335,11 @@ const Dashboard = () => {
           initial="hidden"
           animate="visible"
           whileHover="hover"
-          transition={{ delay: 0.2 }}
+          transition={{ delay: 0.3 }}
           layout
         >
           <div className="card-header">
-            <Target className="card-icon success" size={24} />
+            <Target className="card-icon success-text" size={24} />
             <h3>Progreso de Ahorros</h3>
           </div>
           <div className="card-amount success-text">
@@ -342,11 +366,11 @@ const Dashboard = () => {
         className="glass-panel recent-expenses-panel"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
+        transition={{ delay: 0.4 }}
       >
         <div className="section-header">
           <div className="header-title">
-            <TrendingDown className="card-icon danger" size={20} />
+            <TrendingDown className="card-icon danger-text" size={20} />
             <h2>Gastos Recientes</h2>
           </div>
           <a href="/gastos" className="view-all-link">Ver todos</a>
@@ -364,7 +388,7 @@ const Dashboard = () => {
                 className="recent-expense-item"
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.4 + (index * 0.05) }}
+                transition={{ delay: 0.5 + (index * 0.05) }}
               >
                 <div className="expense-main">
                   <span className="expense-desc">{expense.description}</span>

@@ -1,91 +1,112 @@
 .historial-container {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
-}
-
-.history-list {
-  display: grid;
-  grid-template-columns: 1fr;
   gap: 2rem;
 }
 
-@media (min-width: 992px) {
-  .history-list {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.history-panel {
+  padding: 2rem;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 4rem 0;
+  font-size: 1.1rem;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
 }
 
 .history-card {
-  padding: 2.5rem;
-  border-left: 6px solid var(--primary);
-  position: relative;
-  overflow: hidden;
+  padding: 1.5rem;
+  background: rgba(255,255,255,0.02);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: var(--transition-smooth);
 }
 
-.history-card::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 150px;
-  height: 150px;
-  background: radial-gradient(circle, rgba(142, 110, 219, 0.05) 0%, transparent 70%);
-  pointer-events: none;
+.history-card:hover {
+  transform: translateY(-5px);
+  background: rgba(127, 0, 255, 0.05);
+  border-color: rgba(127, 0, 255, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(127, 0, 255, 0.1);
 }
 
-.history-card-header {
+.history-month {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 2rem;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px dashed rgba(255,255,255,0.1);
 }
 
-.month-badge {
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-  color: white;
-  padding: 0.6rem 1.2rem;
-  border-radius: var(--radius-full);
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(142, 110, 219, 0.2);
+.history-month h2 {
+  font-size: 1.3rem;
+  color: var(--text-main);
+  text-transform: capitalize;
+  margin: 0;
 }
 
-.final-balance .value {
-  font-size: 1.8rem;
-  font-weight: 800;
-  font-family: var(--font-display);
+.history-month .icon {
+  color: var(--neon-violet);
+  filter: drop-shadow(0 0 8px var(--neon-violet));
 }
 
 .history-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  padding: 1.5rem;
-  background: rgba(142, 110, 219, 0.03);
-  border-radius: 20px;
-}
-
-.stat-item {
   display: flex;
   flex-direction: column;
+  gap: 1rem;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 0.8rem;
-}
-
-.stat-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-}
-
-.stat-value {
-  font-size: 1.1rem;
-  font-weight: 700;
-  font-family: var(--font-display);
 }
 
 .stat-label {
-  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
   font-weight: 500;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.stat-value.success {
+  color: var(--success);
+  text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+}
+
+.stat-value.danger {
+  color: var(--danger);
+  text-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
+}
+
+.history-balance {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px dashed rgba(255,255,255,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.history-balance .stat-label {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.history-balance .stat-value {
+  font-size: 1.4rem;
+  color: #fff;
+  text-shadow: 0 0 15px rgba(255,255,255,0.3);
 }
