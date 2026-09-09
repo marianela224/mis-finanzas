@@ -27,7 +27,11 @@ const Layout = () => {
         </div>
         
         <div className="user-greeting">
-          Hola, <span>{coupleData ? `${coupleData.person1} & ${coupleData.person2}` : 'Cargando...'}</span>
+          Hola, <span>
+            {coupleData
+              ? (coupleData.person2 ? `${coupleData.person1} & ${coupleData.person2}` : coupleData.person1)
+              : 'Cargando...'}
+          </span>
         </div>
 
         <div className="nav-links">

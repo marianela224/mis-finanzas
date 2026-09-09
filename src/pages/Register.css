@@ -1,2 +1,30 @@
 /* We can just reuse Login.css since we use the same classes */
 @import './Login.css';
+
+.mode-toggle {
+  display: flex;
+  gap: 0.6rem;
+  background: rgba(61, 156, 151, 0.08);
+  padding: 0.4rem;
+  border-radius: var(--radius-full);
+}
+
+.mode-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: var(--transition-smooth);
+}
+
+.mode-btn.active {
+  background: var(--bg-surface);
+  color: var(--primary-dark);
+  box-shadow: 0 4px 12px rgba(61, 156, 151, 0.15);
+}

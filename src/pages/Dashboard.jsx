@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Wallet, TrendingDown, Target, Edit2, Check, Plus, Trash2, Calendar, Archive, Users } from 'lucide-react';
+import { Wallet, TrendingDown, Target, Edit2, Check, Plus, Trash2, Calendar, Archive, Users, LineChart } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
+import TrendChart from '../components/TrendChart';
 import './Dashboard.css';
 
 const Dashboard = () => {
@@ -16,8 +17,9 @@ const Dashboard = () => {
     totalIncome,
     extraIncomes,
     expenses,
-    savings, 
-    updateBalance, 
+    savings,
+    history,
+    updateBalance,
     updateIncome,
     updateCurrentMonth,
     addExtraIncome,
@@ -87,6 +89,29 @@ const Dashboard = () => {
   const totalSavingsCurrent = savings.reduce((sum, s) => sum + parseFloat(s.current), 0);
   const savingsProgress = totalSavingsTarget > 0 ? (totalSavingsCurrent / totalSavingsTarget) * 100 : 0;
 
+  const shortLabel = (name) => {
+    const s = (name || '').trim();
+    if (!s) return '—';
+    return s.charAt(0).toUpperCase() + s.slice(1, 3).toLowerCase();
+  };
+
+  const trendData = useMemo(() => {
+    const chronological = [...history].reverse().slice(-5).map(h => ({
+      label: shortLabel(h.month),
+      fullLabel: h.month || 'Mes anterior',
+      income: parseFloat(h.income) || 0,
+      expenses: parseFloat(h.expenses) || 0
+    }));
+    const current = {
+      label: shortLabel(currentMonth || 'Actual'),
+      fullLabel: currentMonth || 'Mes actual',
+      income: totalIncome,
+      expenses: totalExpenses,
+      isCurrent: true
+    };
+    return [...chronological, current];
+  }, [history, currentMonth, totalIncome, totalExpenses]);
+
   const cardVariants = {
     hidden: { opacity: 0, y: 30, scale: 0.95 },
     visible: { 
@@ -103,7 +128,7 @@ const Dashboard = () => {
     hover: {
       y: -10,
       scale: 1.02,
-      boxShadow: "0 30px 60px -10px rgba(0, 0, 0, 0.6), 0 0 30px rgba(127, 0, 255, 0.15)",
+      boxShadow: "0 30px 60px -14px rgba(61, 156, 151, 0.25)",
       transition: { duration: 0.4, ease: "easeOut" }
     }
   };
@@ -287,13 +312,21 @@ const Dashboard = () => {
             <div className="profile-icon profile-1">
               {coupleData?.person1 ? coupleData.person1.charAt(0).toUpperCase() : 'P1'}
             </div>
-            <div className="connection-line"></div>
-            <div className="profile-icon profile-2">
-              {coupleData?.person2 ? coupleData.person2.charAt(0).toUpperCase() : 'P2'}
-            </div>
+            {coupleData?.person2 && (
+              <>
+                <div className="connection-line"></div>
+                <div className="profile-icon profile-2">
+                  {coupleData.person2.charAt(0).toUpperCase()}
+                </div>
+              </>
+            )}
           </div>
-          <div className="wallet-label">Billetera Compartida</div>
-          <div className="wallet-subtitle">Conectados y sincronizados</div>
+          <div className="wallet-label">
+            {coupleData?.person2 ? 'Billetera Compartida' : 'Mi Billetera'}
+          </div>
+          <div className="wallet-subtitle">
+            {coupleData?.person2 ? 'Conectados y sincronizados' : 'Tus finanzas, a tu manera'}
+          </div>
         </motion.div>
 
         {/* Expenses Card */}
@@ -408,6 +441,22 @@ const Dashboard = () => {
             ))
           )}
         </div>
+      </motion.div>
+
+      {/* Trend Chart Section */}
+      <motion.div
+        className="glass-panel trend-panel"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5 }}
+      >
+        <div className="section-header">
+          <div className="header-title">
+            <LineChart className="card-icon" size={20} />
+            <h2>Tendencia de Ingresos y Gastos</h2>
+          </div>
+        </div>
+        <TrendChart data={trendData} />
       </motion.div>
     </div>
   );

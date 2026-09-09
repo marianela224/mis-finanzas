@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Receipt, Coffee, ShoppingBag, Car, Home as HomeIcon, Zap, Trash2, User } from 'lucide-react';
+import { Plus, Receipt, Coffee, ShoppingBag, Car, Home as HomeIcon, Zap, Trash2, User, Edit2, Check, AlertTriangle } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import './Gastos.css';
@@ -15,19 +15,32 @@ const categories = [
 ];
 
 const Gastos = () => {
-  const { expenses, addExpense, deleteExpense, totalExpenses } = useData();
+  const { expenses, addExpense, deleteExpense, totalExpenses, budgets, expensesByCategory, setBudgetLimit } = useData();
   const { coupleData } = useAuth();
-  
+
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('comida');
   const [expenseUser, setExpenseUser] = useState('');
+  const [editingBudget, setEditingBudget] = useState(null);
+  const [budgetInput, setBudgetInput] = useState('');
 
   useEffect(() => {
     if (coupleData && !expenseUser) {
       setExpenseUser(coupleData.person1);
     }
   }, [coupleData, expenseUser]);
+
+  const getBudgetLimit = (catId) => {
+    const b = budgets.find(b => b.id === catId);
+    return b ? parseFloat(b.limit) || 0 : 0;
+  };
+
+  const handleSaveBudget = (catId) => {
+    setBudgetLimit(catId, budgetInput);
+    setEditingBudget(null);
+    setBudgetInput('');
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -109,7 +122,7 @@ const Gastos = () => {
               </div>
             </div>
 
-            {coupleData && (
+            {coupleData?.person2 && (
               <div className="form-group">
                 <label>¿Quién hizo el gasto?</label>
                 <div className="category-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
@@ -171,7 +184,7 @@ const Gastos = () => {
                   <div className="expense-details">
                     <h4>{expense.description}</h4>
                     <span className="expense-meta">
-                      {new Date(expense.date).toLocaleDateString('es-AR')} • Por {expense.user || 'Pareja'}
+                      {new Date(expense.date).toLocaleDateString('es-AR')} • Por {expense.user || 'Sin asignar'}
                     </span>
                   </div>
                   <div className="expense-amount danger-text">
@@ -190,6 +203,87 @@ const Gastos = () => {
           </div>
         </motion.div>
       </div>
+
+      {/* Budgets Panel */}
+      <motion.div
+        className="glass-panel budgets-panel"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+      >
+        <div className="list-header">
+          <h2>Presupuesto por Categoría</h2>
+        </div>
+
+        <div className="budgets-grid">
+          {categories.map(cat => {
+            const limit = getBudgetLimit(cat.id);
+            const spent = expensesByCategory[cat.id] || 0;
+            const pct = limit > 0 ? Math.min((spent / limit) * 100, 100) : 0;
+            const isOver = limit > 0 && spent > limit;
+            const isWarning = limit > 0 && !isOver && spent / limit >= 0.85;
+
+            return (
+              <div key={cat.id} className="budget-card">
+                <div className="budget-card-header">
+                  <div className="budget-card-title">
+                    <cat.icon size={18} />
+                    <span>{cat.label}</span>
+                  </div>
+                  {editingBudget === cat.id ? (
+                    <button className="budget-edit-btn" onClick={() => handleSaveBudget(cat.id)}>
+                      <Check size={16} />
+                    </button>
+                  ) : (
+                    <button
+                      className="budget-edit-btn"
+                      onClick={() => {
+                        setEditingBudget(cat.id);
+                        setBudgetInput(limit > 0 ? String(limit) : '');
+                      }}
+                    >
+                      <Edit2 size={14} />
+                    </button>
+                  )}
+                </div>
+
+                {editingBudget === cat.id ? (
+                  <div className="budget-limit-input">
+                    <input
+                      type="number"
+                      placeholder="Monto máximo"
+                      value={budgetInput}
+                      onChange={(e) => setBudgetInput(e.target.value)}
+                      autoFocus
+                    />
+                  </div>
+                ) : limit > 0 ? (
+                  <>
+                    <div className={`budget-amounts ${isOver ? 'over' : isWarning ? 'warning' : ''}`}>
+                      <span className="spent">${spent.toLocaleString('es-AR')}</span>
+                      <span>de ${limit.toLocaleString('es-AR')}</span>
+                    </div>
+                    <div className="budget-bar-bg">
+                      <div
+                        className={`budget-bar-fill ${isOver ? 'over' : isWarning ? 'warning' : ''}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    {isOver && (
+                      <span className="budget-alert-text">
+                        <AlertTriangle size={12} style={{ verticalAlign: 'text-bottom', marginRight: 4 }} />
+                        Superaste el presupuesto
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="budget-no-limit">Sin límite definido</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </motion.div>
     </div>
   );
 };

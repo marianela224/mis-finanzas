@@ -1,0 +1,161 @@
+.trend-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.trend-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.trend-legend {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.legend-swatch {
+  width: 16px;
+  height: 4px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.legend-swatch.income {
+  background: var(--primary-color);
+}
+
+.legend-swatch.expenses {
+  background: var(--danger);
+}
+
+.trend-headline {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.headline-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.headline-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.headline-value {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.headline-value.income {
+  color: var(--primary-dark);
+}
+
+.headline-value.expenses {
+  color: var(--danger);
+}
+
+.trend-svg-wrap {
+  position: relative;
+}
+
+.trend-svg {
+  width: 100%;
+  height: 260px;
+  overflow: visible;
+  cursor: crosshair;
+}
+
+.trend-tooltip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  background: var(--bg-surface);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 1rem;
+  box-shadow: 0 12px 30px rgba(61, 156, 151, 0.2);
+  pointer-events: none;
+  min-width: 160px;
+  z-index: 5;
+}
+
+.tooltip-month {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+  text-transform: capitalize;
+}
+
+.tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  justify-content: space-between;
+}
+
+.tooltip-row strong {
+  color: var(--text-main);
+  margin-left: auto;
+}
+
+.tooltip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tooltip-dot.income {
+  background: var(--primary-color);
+}
+
+.tooltip-dot.expenses {
+  background: var(--danger);
+}
+
+.trend-empty {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 2rem 1rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 576px) {
+  .trend-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .trend-headline {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .headline-stat {
+    align-items: flex-start;
+  }
+}

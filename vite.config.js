@@ -12,8 +12,8 @@ export default defineConfig({
         name: 'Nuestra Finanza',
         short_name: 'Finanzas',
         description: 'Gestor financiero exclusivo para parejas.',
-        theme_color: '#f7f5fa',
-        background_color: '#f7f5fa',
+        theme_color: '#EAF6F5',
+        background_color: '#EAF6F5',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

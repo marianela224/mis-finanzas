@@ -21,8 +21,7 @@
 }
 
 .month-selector .calendar-icon {
-  color: var(--neon-mint);
-  filter: drop-shadow(0 0 8px var(--neon-mint));
+  color: var(--primary-color);
 }
 
 .current-month-text {
@@ -36,9 +35,9 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.6rem 1.2rem;
-  background: rgba(255, 0, 127, 0.1);
+  background: rgba(224, 133, 133, 0.12);
   color: var(--danger);
-  border: 1px solid rgba(255, 0, 127, 0.3);
+  border: 1px solid rgba(224, 133, 133, 0.3);
   border-radius: var(--radius-sm);
   font-weight: 600;
 }
@@ -46,7 +45,6 @@
 .btn-close-month:hover {
   background: var(--danger);
   color: white;
-  box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
 }
 
 /* Bento Grid System */
@@ -94,44 +92,41 @@
   height: 64px;
   border-radius: 50%;
   background: var(--bg-charcoal);
-  border: 2px solid rgba(255,255,255,0.1);
+  border: 2px solid rgba(61, 156, 151, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-main);
   z-index: 2;
-  box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+  box-shadow: 0 10px 20px rgba(61, 156, 151, 0.12);
   position: relative;
 }
 
 .profile-1 {
-  border-color: var(--neon-mint);
-  box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
-  background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), transparent);
+  border-color: var(--primary-color);
+  background: linear-gradient(135deg, rgba(95, 189, 184, 0.25), transparent);
 }
 
 .profile-2 {
-  border-color: var(--neon-violet);
-  box-shadow: 0 0 20px rgba(127, 0, 255, 0.4);
-  background: linear-gradient(135deg, rgba(127, 0, 255, 0.2), transparent);
+  border-color: var(--primary-dark);
+  background: linear-gradient(135deg, rgba(61, 156, 151, 0.25), transparent);
 }
 
 .connection-line {
   height: 4px;
   width: 80px;
-  background: linear-gradient(90deg, var(--neon-mint), var(--neon-violet));
+  background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
   position: absolute;
   z-index: 1;
   border-radius: 4px;
-  box-shadow: 0 0 15px var(--neon-mint), 0 0 15px var(--neon-violet);
   animation: pulse-glow 2s infinite alternate;
 }
 
 @keyframes pulse-glow {
-  0% { opacity: 0.6; filter: brightness(1); }
-  100% { opacity: 1; filter: brightness(1.5); }
+  0% { opacity: 0.6; }
+  100% { opacity: 1; }
 }
 
 .wallet-label {
@@ -139,7 +134,6 @@
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--text-main);
-  text-shadow: 0 0 10px rgba(255,255,255,0.2);
 }
 
 .wallet-subtitle {
@@ -170,12 +164,11 @@
   font-family: var(--font-display);
   font-weight: 800;
   line-height: 1;
-  text-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
 }
 
 .main-amount {
   font-size: 4.5rem;
-  background: linear-gradient(135deg, #FFF, #A0AABF);
+  background: linear-gradient(135deg, var(--text-main), var(--primary-dark));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 2rem;
@@ -186,10 +179,10 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.2rem;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(61, 156, 151, 0.06);
   border-radius: var(--radius-md);
   margin-bottom: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(61, 156, 151, 0.08);
 }
 
 .field-label {
@@ -212,32 +205,31 @@
   color: var(--text-muted);
   padding: 0.5rem;
   border-radius: 50%;
-  background: rgba(255,255,255,0.05);
+  background: rgba(61, 156, 151, 0.05);
 }
 
 .icon-btn:hover {
   color: var(--text-main);
-  background: rgba(255,255,255,0.1);
+  background: rgba(61, 156, 151, 0.12);
 }
 
 .icon-btn.success {
   color: var(--success);
-  background: rgba(0, 242, 254, 0.1);
+  background: rgba(79, 175, 158, 0.12);
 }
 
 .icon-btn.success:hover {
-  background: rgba(0, 242, 254, 0.2);
-  box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+  background: rgba(79, 175, 158, 0.22);
 }
 
 .edit-input, .edit-input-month {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--neon-violet);
-  color: white;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--primary-color);
+  color: var(--text-main);
   padding: 0.5rem 1rem;
   border-radius: 8px;
   font-size: 1rem;
-  box-shadow: 0 0 10px rgba(127, 0, 255, 0.2);
+  box-shadow: 0 0 0 3px rgba(95, 189, 184, 0.15);
   width: 120px;
 }
 
@@ -257,13 +249,11 @@
 .expenses-card .card-amount {
   font-size: 3rem;
   color: var(--danger);
-  text-shadow: 0 0 20px rgba(255, 0, 127, 0.3);
 }
 
 .savings-card .card-amount {
   font-size: 3rem;
   color: var(--success);
-  text-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
 }
 
 /* Progress Bars */
@@ -274,11 +264,11 @@
 
 .progress-bar-bg {
   height: 8px;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(61, 156, 151, 0.1);
   border-radius: 4px;
   overflow: hidden;
   margin-bottom: 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(61, 156, 151, 0.08);
 }
 
 .progress-bar-fill {
@@ -311,9 +301,9 @@
 /* Extra Income Section */
 .extra-income-section {
   padding: 1.5rem;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(61, 156, 151, 0.05);
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(61, 156, 151, 0.08);
   margin-top: 1rem;
 }
 
@@ -325,16 +315,15 @@
 }
 
 .add-extra-btn {
-  background: rgba(0, 242, 254, 0.1);
+  background: rgba(79, 175, 158, 0.12);
   color: var(--success);
   padding: 0.5rem;
   border-radius: 50%;
-  border: 1px solid rgba(0, 242, 254, 0.3);
+  border: 1px solid rgba(79, 175, 158, 0.3);
 }
 
 .add-extra-btn:hover {
-  background: rgba(0, 242, 254, 0.2);
-  box-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+  background: rgba(79, 175, 158, 0.22);
 }
 
 .extra-form-mini {
@@ -345,8 +334,8 @@
 
 .extra-form-mini input {
   flex: 1;
-  background: rgba(0,0,0,0.3);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(61, 156, 151, 0.15);
   padding: 0.6rem;
   font-size: 0.9rem;
 }
@@ -362,7 +351,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.8rem 1rem;
-  background: rgba(255,255,255,0.03);
+  background: rgba(255, 255, 255, 0.35);
   border-radius: 8px;
   border-left: 3px solid var(--success);
 }
@@ -381,7 +370,6 @@
 .extra-amount {
   color: var(--success);
   font-weight: 600;
-  text-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
 }
 
 .delete-mini {
@@ -391,13 +379,12 @@
 
 .delete-mini:hover {
   opacity: 1;
-  filter: drop-shadow(0 0 5px var(--danger));
 }
 
 .total-extra-footer {
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px dashed rgba(255,255,255,0.1);
+  border-top: 1px dashed rgba(61, 156, 151, 0.15);
   text-align: right;
   color: var(--text-muted);
 }
@@ -407,7 +394,6 @@
   font-weight: 700;
   font-size: 1.1rem;
   margin-left: 0.5rem;
-  text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
 }
 
 /* Recent Expenses Panel */
@@ -416,7 +402,7 @@
 }
 
 .recent-expenses-panel .section-header {
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(61, 156, 151, 0.1);
   padding-bottom: 1rem;
 }
 
@@ -432,14 +418,14 @@
 }
 
 .view-all-link {
-  color: var(--neon-mint);
+  color: var(--primary-dark);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.9rem;
 }
 
 .view-all-link:hover {
-  text-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+  text-decoration: underline;
 }
 
 .recent-expenses-list {
@@ -454,15 +440,15 @@
   justify-content: space-between;
   align-items: center;
   padding: 1.2rem;
-  background: rgba(255,255,255,0.02);
+  background: rgba(255, 255, 255, 0.25);
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   transition: var(--transition-smooth);
 }
 
 .recent-expense-item:hover {
-  background: rgba(255, 0, 127, 0.05);
-  border-color: rgba(255, 0, 127, 0.2);
+  background: rgba(224, 133, 133, 0.08);
+  border-color: rgba(224, 133, 133, 0.25);
   transform: translateX(5px);
 }
 
@@ -491,6 +477,11 @@
 .expense-amount {
   font-weight: 700;
   font-size: 1.1rem;
+}
+
+/* Trend Chart Section */
+.trend-panel {
+  padding: 2rem;
 }
 
 @media (max-width: 1200px) {

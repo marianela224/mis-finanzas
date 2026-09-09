@@ -46,18 +46,19 @@ export const AuthProvider = ({ children }) => {
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  const register = async (email, password, person1, person2) => {
+  const register = async (email, password, person1, person2 = null) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
-    
-    // Crear el documento de la pareja en Firestore
+
+    // Crear el documento de la cuenta (individual o en pareja) en Firestore
     await setDoc(doc(db, 'couples', user.uid), {
       email,
       person1,
-      person2,
+      person2: person2 || null,
+      accountType: person2 ? 'couple' : 'solo',
       createdAt: new Date().toISOString()
     });
-    
+
     return userCredential;
   };
 

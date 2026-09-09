@@ -54,7 +54,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 2rem;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(61, 156, 151, 0.1);
   padding-bottom: 1.5rem;
 }
 
@@ -80,9 +80,9 @@
 
 .saving-card {
   padding: 1.5rem;
-  background: rgba(255,255,255,0.02);
+  background: rgba(255, 255, 255, 0.3);
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(255,255,255,0.05);
+  border: 1px solid rgba(61, 156, 151, 0.08);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -92,9 +92,9 @@
 
 .saving-card:hover {
   transform: translateY(-5px);
-  background: rgba(0, 242, 254, 0.05);
-  border-color: rgba(0, 242, 254, 0.2);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 242, 254, 0.1);
+  background: rgba(95, 189, 184, 0.08);
+  border-color: rgba(95, 189, 184, 0.25);
+  box-shadow: 0 10px 30px rgba(61, 156, 151, 0.15);
 }
 
 .saving-card-header {
@@ -118,13 +118,12 @@
   color: var(--text-muted);
   padding: 0.5rem;
   border-radius: 50%;
-  background: rgba(255,255,255,0.05);
+  background: rgba(61, 156, 151, 0.05);
 }
 
 .delete-btn:hover {
   color: var(--danger);
-  background: rgba(255, 0, 127, 0.1);
-  box-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
+  background: rgba(224, 133, 133, 0.12);
 }
 
 .saving-progress-section {
@@ -144,7 +143,6 @@
   font-size: 1.8rem;
   font-weight: 800;
   color: var(--success);
-  text-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
   line-height: 1;
 }
 
@@ -155,18 +153,17 @@
 
 .progress-bar-container {
   height: 10px;
-  background: rgba(0,0,0,0.4);
+  background: rgba(61, 156, 151, 0.1);
   border-radius: 5px;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.05);
+  border: 1px solid rgba(61, 156, 151, 0.08);
 }
 
 .progress-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--neon-mint), #00A3FF);
+  background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
   border-radius: 5px;
   position: relative;
-  box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
 }
 
 .saving-actions {
@@ -190,27 +187,25 @@
 }
 
 .action-btn.add {
-  background: rgba(0, 242, 254, 0.1);
+  background: rgba(79, 175, 158, 0.12);
   color: var(--success);
-  border: 1px solid rgba(0, 242, 254, 0.3);
+  border: 1px solid rgba(79, 175, 158, 0.3);
 }
 
 .action-btn.add:hover {
   background: var(--success);
   color: #fff;
-  box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
 }
 
 .action-btn.sub {
-  background: rgba(255, 0, 127, 0.1);
+  background: rgba(224, 133, 133, 0.12);
   color: var(--danger);
-  border: 1px solid rgba(255, 0, 127, 0.3);
+  border: 1px solid rgba(224, 133, 133, 0.3);
 }
 
 .action-btn.sub:hover {
   background: var(--danger);
   color: #fff;
-  box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
 }
 
 .btn-primary {

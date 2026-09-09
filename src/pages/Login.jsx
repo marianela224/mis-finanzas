@@ -63,9 +63,9 @@ const Login = () => {
         <form onSubmit={handleSubmit} className="login-form">
           <div className="input-group">
             <Mail className="input-icon" size={20} />
-            <input 
-              type="email" 
-              placeholder="Correo de la pareja" 
+            <input
+              type="email"
+              placeholder="Correo electrónico"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -89,9 +89,9 @@ const Login = () => {
         </form>
 
         <div className="register-link-container">
-          <p>¿No tienen una cuenta?</p>
+          <p>¿No tienes una cuenta?</p>
           <Link to="/register">
-            Registrar nueva pareja
+            Crear una cuenta
           </Link>
         </div>
       </motion.div>

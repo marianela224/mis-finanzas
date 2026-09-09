@@ -19,7 +19,7 @@
 .app-layout::before {
   width: 400px;
   height: 400px;
-  background: rgba(163, 136, 232, 0.4);
+  background: rgba(95, 189, 184, 0.25);
   top: -100px;
   left: -100px;
 }
@@ -27,7 +27,7 @@
 .app-layout::after {
   width: 300px;
   height: 300px;
-  background: rgba(209, 196, 245, 0.5);
+  background: rgba(168, 222, 217, 0.3);
   bottom: -50px;
   right: -50px;
 }

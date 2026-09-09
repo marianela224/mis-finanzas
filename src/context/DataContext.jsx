@@ -35,7 +35,8 @@ export const DataProvider = ({ children }) => {
     extraIncomes: [],
     history: [],
     savings: DEFAULT_SAVINGS,
-    goals: []
+    goals: [],
+    budgets: []
   });
   const [loading, setLoading] = useState(true);
 
@@ -50,7 +51,8 @@ export const DataProvider = ({ children }) => {
         extraIncomes: [],
         history: [],
         savings: DEFAULT_SAVINGS,
-        goals: []
+        goals: [],
+        budgets: []
       });
       return;
     }
@@ -58,7 +60,7 @@ export const DataProvider = ({ children }) => {
     setLoading(true);
     const uid = currentUser.uid;
     const unsubscribes = [];
-    const TOTAL_LISTENERS = 6;
+    const TOTAL_LISTENERS = 7;
     let listenersReady = 0;
 
     const markReady = () => {
@@ -153,6 +155,17 @@ export const DataProvider = ({ children }) => {
       (err) => { console.error('Error historial:', err); markReady(); }
     );
     unsubscribes.push(unsubHistory);
+
+    // --- Presupuestos por categoría ---
+    const unsubBudgets = onSnapshot(collection(coupleRef, 'budgets'),
+      (snapshot) => {
+        const budgets = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        setData(prev => ({ ...prev, budgets }));
+        markReady();
+      },
+      (err) => { console.error('Error presupuestos:', err); markReady(); }
+    );
+    unsubscribes.push(unsubBudgets);
 
     const failsafeTimer = setTimeout(() => setLoading(false), 5000);
 
@@ -285,6 +298,19 @@ export const DataProvider = ({ children }) => {
     await deleteDoc(getColDoc('goals', id));
   };
 
+  const setBudgetLimit = async (category, limit) => {
+    if(!currentUser) return;
+    await setDoc(getColDoc('budgets', category), {
+      category,
+      limit: parseFloat(limit) || 0
+    });
+  };
+
+  const deleteBudgetLimit = async (category) => {
+    if(!currentUser) return;
+    await deleteDoc(getColDoc('budgets', category));
+  };
+
   const totalExtraIncome = data.extraIncomes.reduce(
     (sum, inc) => sum + (parseFloat(inc.amount) || 0), 0
   );
@@ -296,10 +322,17 @@ export const DataProvider = ({ children }) => {
   const availableBalance =
     (parseFloat(data.balance) || 0) + totalIncome;
 
+  const expensesByCategory = data.expenses.reduce((acc, exp) => {
+    const cat = exp.category || 'otros';
+    acc[cat] = (acc[cat] || 0) + (parseFloat(exp.amount) || 0);
+    return acc;
+  }, {});
+
   const value = {
     ...data,
     totalExpenses,
     availableBalance,
+    expensesByCategory,
     updateIncome,
     updateBalance,
     addExpense,
@@ -315,6 +348,8 @@ export const DataProvider = ({ children }) => {
     addGoal,
     toggleGoal,
     deleteGoal,
+    setBudgetLimit,
+    deleteBudgetLimit,
     totalExtraIncome,
     totalIncome
   };
@@ -329,18 +364,18 @@ export const DataProvider = ({ children }) => {
           alignItems: 'center',
           height: '100vh',
           gap: '16px',
-          background: 'var(--bg-color, #f7f5fa)',
-          color: 'var(--primary-color, #a388e8)'
+          background: 'var(--bg-main, #EAF6F5)',
+          color: 'var(--primary-color, #5FBDB8)'
         }}>
           <div style={{
             width: '48px', height: '48px',
-            border: '4px solid #e8e0f7',
-            borderTop: '4px solid #a388e8',
+            border: '4px solid #D3EDEB',
+            borderTop: '4px solid #5FBDB8',
             borderRadius: '50%',
             animation: 'spin 1s linear infinite'
           }} />
           <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-          <p style={{ fontFamily: 'Inter, sans-serif', fontWeight: 500 }}>Cargando datos de la pareja...</p>
+          <p style={{ fontFamily: 'Inter, sans-serif', fontWeight: 500 }}>Cargando datos...</p>
         </div>
       )}
     </DataContext.Provider>
