@@ -60,12 +60,13 @@ const Layout = () => {
             key={item.path}
             to={item.path} 
             className={({ isActive }) => isActive ? 'bottom-item active' : 'bottom-item'}
+            aria-label={item.label}
           >
             <div className="nav-icon">{item.icon}</div>
             <span className="bottom-label">{item.label}</span>
           </NavLink>
         ))}
-        <button className="bottom-item logout-bottom" onClick={logout}>
+        <button className="bottom-item logout-bottom" onClick={logout} aria-label="Salir">
           <div className="nav-icon"><LogOut size={24} /></div>
           <span className="bottom-label">Salir</span>
         </button>

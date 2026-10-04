@@ -592,7 +592,7 @@ export const DataProvider = ({ children }) => {
         }}>
           <div style={{
             width: '48px', height: '48px',
-            border: '4px solid #D3EDEB',
+            border: '4px solid rgba(95, 189, 184, 0.25)',
             borderTop: '4px solid #5FBDB8',
             borderRadius: '50%',
             animation: 'spin 1s linear infinite'

@@ -21,7 +21,7 @@
 }
 
 .currency-toggle button.active {
-  background: #fff;
+  background: var(--surface-solid);
   color: var(--primary-dark);
   box-shadow: 0 2px 8px rgba(61, 156, 151, 0.18);
 }

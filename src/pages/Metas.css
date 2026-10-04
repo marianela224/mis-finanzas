@@ -1,224 +1,166 @@
+/* Metas: todo está limitado a .metas-container para no afectar a otras pantallas */
 .metas-container {
   display: flex;
   flex-direction: column;
   gap: 2rem;
 }
 
-.metas-layout {
+.metas-container .metas-layout {
   display: grid;
-  grid-template-columns: 350px 1fr;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
   gap: 2rem;
   align-items: start;
 }
 
-.form-panel {
+/* ---------- Resumen + formulario ---------- */
+.metas-container .goals-summary {
   padding: 2rem;
-}
-
-.form-panel h2 {
-  font-size: 1.5rem;
-  margin-bottom: 1.5rem;
-  color: var(--text-main);
-  font-weight: 700;
-}
-
-.goal-form {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
-.form-group {
+.metas-container .summary-header {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.form-group label {
-  font-weight: 600;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.form-group input, .form-group textarea {
-  font-size: 1.1rem;
-  width: 100%;
-}
-
-.form-group textarea {
-  resize: vertical;
-  min-height: 80px;
-}
-
-.btn-primary {
-  width: 100%;
-}
-
-.list-panel {
-  padding: 2rem;
-}
-
-.list-header {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid rgba(61, 156, 151, 0.1);
-  padding-bottom: 1.5rem;
+  gap: 1rem;
+  min-width: 0;
 }
 
-.list-header h2 {
-  font-size: 1.5rem;
+.metas-container .target-icon {
+  flex-shrink: 0;
+  color: var(--primary-dark);
+}
+
+.metas-container .summary-header h2 {
+  font-size: 1.4rem;
   color: var(--text-main);
-  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
-.goals-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.5rem;
-}
-
-.empty-state {
-  grid-column: 1 / -1;
-  text-align: center;
+.metas-container .summary-header p {
+  margin-top: 0.15rem;
+  font-size: 0.95rem;
   color: var(--text-muted);
-  padding: 3rem 0;
-  font-size: 1.1rem;
 }
 
-/* Floating Goal Card */
-.goal-card {
-  padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(61, 156, 151, 0.08);
-  position: relative;
+.metas-container .goals-summary .progress-bar-container {
+  margin: 0;
+  padding-top: 0;
+}
+
+.metas-container .progress-bar-bg.height-lg {
+  height: 14px;
+  border-radius: 7px;
+}
+
+.metas-container .add-goal-form {
+  display: flex;
+  gap: 0.7rem;
+  align-items: stretch;
+}
+
+.metas-container .add-goal-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.metas-container .btn-primary.icon-only {
+  flex-shrink: 0;
+  width: 52px;
+  height: auto;
+  min-height: 52px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Lista de metas ---------- */
+.metas-container .goals-list-container {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  transition: var(--transition-smooth);
-  overflow: hidden;
+  min-width: 0;
 }
 
-.goal-card.completed {
-  background: linear-gradient(135deg, rgba(95, 189, 184, 0.08), rgba(95, 189, 184, 0.18));
-  border-color: rgba(95, 189, 184, 0.3);
-}
-
-.goal-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 30px rgba(61, 156, 151, 0.15);
-  border-color: rgba(95, 189, 184, 0.3);
-}
-
-.goal-card-header {
+.metas-container .goal-item {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  z-index: 1;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
 }
 
-.goal-card-header h3 {
-  font-size: 1.2rem;
+.metas-container .toggle-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.metas-container .toggle-btn .success {
+  color: var(--success);
+}
+
+.metas-container .toggle-btn .pending {
+  color: var(--text-muted);
+}
+
+.metas-container .toggle-btn:hover .pending {
+  color: var(--primary-dark);
+}
+
+.metas-container .goal-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.05rem;
   color: var(--text-main);
-  margin-bottom: 0.2rem;
-  display: flex;
+  overflow-wrap: anywhere;
+}
+
+.metas-container .goal-item.completed .goal-title {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.metas-container .delete-btn {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-}
-
-.completed-badge {
-  background: rgba(95, 189, 184, 0.2);
-  color: var(--success);
-  padding: 0.2rem 0.5rem;
-  border-radius: var(--radius-full);
-  font-size: 0.75rem;
-  font-weight: 700;
-  border: 1px solid rgba(95, 189, 184, 0.4);
-}
-
-.goal-desc {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  line-height: 1.5;
-  z-index: 1;
-}
-
-.delete-btn {
-  color: var(--text-muted);
-  padding: 0.5rem;
+  justify-content: center;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: rgba(61, 156, 151, 0.05);
-  z-index: 1;
+  color: var(--text-muted);
+  background: rgba(61, 156, 151, 0.08);
 }
 
-.delete-btn:hover {
+.metas-container .delete-btn:hover {
   color: var(--danger);
-  background: rgba(224, 133, 133, 0.12);
+  background: rgba(224, 133, 133, 0.16);
 }
 
-.goal-status {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  margin-top: auto;
-  z-index: 1;
-}
-
-.goal-dates {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.85rem;
+.metas-container .empty-goals {
+  padding: 3rem 1rem;
+  text-align: center;
+  font-size: 1.05rem;
   color: var(--text-muted);
-}
-
-.complete-btn {
-  background: rgba(79, 175, 158, 0.12);
-  color: var(--success);
-  border: 1px solid rgba(79, 175, 158, 0.3);
-  padding: 0.8rem;
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-weight: 600;
-}
-
-.complete-btn:hover {
-  background: var(--success);
-  color: white;
-}
-
-.completed-message {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  color: var(--success);
-  font-weight: 700;
-  padding: 0.8rem;
-  background: rgba(79, 175, 158, 0.12);
-  border-radius: var(--radius-sm);
-}
-
-/* Floating Graphic */
-.goal-card::before {
-  content: '';
-  position: absolute;
-  top: -20px;
-  right: -20px;
-  width: 100px;
-  height: 100px;
-  background: radial-gradient(circle, rgba(95, 189, 184, 0.18) 0%, transparent 70%);
-  border-radius: 50%;
-  z-index: 0;
-  pointer-events: none;
 }
 
 @media (max-width: 991px) {
-  .metas-layout {
-    grid-template-columns: 1fr;
+  .metas-container .metas-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 576px) {
+  .metas-container {
+    gap: 1.25rem;
+  }
+
+  .metas-container .goals-summary {
+    padding: 1.25rem;
+  }
+
+  .metas-container .goal-item {
+    padding: 0.9rem 1rem;
+    gap: 0.8rem;
   }
 }

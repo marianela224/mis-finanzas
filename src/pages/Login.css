@@ -61,7 +61,7 @@
   font-size: 0.9rem;
   width: 100%;
   padding: 0.8rem 1rem 0.8rem 3rem;
-  background: rgba(255, 255, 255, 0.35);
+  background: var(--surface-soft);
   border: 1px solid rgba(61, 156, 151, 0.15);
   border-radius: var(--radius-sm);
   color: var(--text-main);
@@ -69,7 +69,7 @@
 }
 
 .input-group input:focus {
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--surface-mid);
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px rgba(95, 189, 184, 0.15);
 }
@@ -116,4 +116,25 @@
 /* Hide blobs if they were old background */
 .blob {
   display: none;
+}
+
+/* Que el texto de ayuda de los campos no se corte en pantallas angostas */
+.input-group input {
+  text-overflow: ellipsis;
+}
+
+.input-group input::placeholder {
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 420px) {
+  .input-group input {
+    font-size: 0.85rem;
+    padding-left: 2.8rem;
+    padding-right: 0.6rem;
+  }
+
+  .login-box {
+    padding: 2rem 1.25rem;
+  }
 }

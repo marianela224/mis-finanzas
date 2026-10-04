@@ -1,6 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
 
 :root {
+  /* La app tiene tema claro y oscuro propios; así el navegador no los "fuerza" por su cuenta */
+  color-scheme: light dark;
+
   /* Pastel Turquoise Palette - Light Theme */
   --bg-main: #EAF6F5; /* Soft turquoise-tinted off-white, never pure white */
   --bg-charcoal: #DCEEEC; /* Secondary light surface */
@@ -38,6 +41,62 @@
   --radius-full: 9999px;
 
   --transition-smooth: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Superficies y detalles que cambian entre modo claro y oscuro */
+  --surface-soft: rgba(255, 255, 255, 0.3);
+  --surface-mid: rgba(255, 255, 255, 0.5);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --surface-solid: #ffffff;
+  --field-bg: rgba(61, 156, 151, 0.05);
+  --glass-highlight: rgba(255, 255, 255, 0.6);
+  --shimmer: rgba(255, 255, 255, 0.5);
+  --nav-bg: rgba(234, 246, 245, 0.85);
+  --scrim: rgba(42, 59, 58, 0.35);
+  --toast-bg: #2A3B3A;
+  --warn-text: #9A6A28;
+}
+
+/* Modo oscuro: se activa solo cuando el dispositivo está en modo oscuro */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-main: #0D1918;
+    --bg-charcoal: #132522;
+    --bg-surface: rgba(24, 44, 42, 0.62);
+
+    --primary-dark: #62C7C1;
+    --success: #5CC4B2;
+    --danger: #EE9A9A;
+
+    --text-main: #E6F2F1;
+    --text-muted: #95AEAB;
+
+    --glass-border: 1px solid rgba(95, 189, 184, 0.16);
+    --glass-border-highlight: 1px solid rgba(95, 189, 184, 0.34);
+
+    --shadow-float: 0 20px 40px -14px rgba(0, 0, 0, 0.55);
+    --shadow-glow-mint: 0 10px 24px rgba(95, 189, 184, 0.2);
+
+    --surface-soft: rgba(255, 255, 255, 0.05);
+    --surface-mid: rgba(255, 255, 255, 0.09);
+    --surface-strong: rgba(19, 37, 34, 0.96);
+    --surface-solid: #1B312F;
+    --field-bg: rgba(255, 255, 255, 0.06);
+    --glass-highlight: rgba(255, 255, 255, 0.14);
+    --shimmer: rgba(255, 255, 255, 0.18);
+    --nav-bg: rgba(13, 25, 24, 0.88);
+    --scrim: rgba(0, 0, 0, 0.6);
+    --toast-bg: #2F4C49;
+    --warn-text: #E8B56A;
+  }
+
+  body::before {
+    opacity: 0.4;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 * {
@@ -97,11 +156,13 @@ input, select, textarea {
   font-family: var(--font-body);
   outline: none;
   transition: var(--transition-smooth);
-  background: rgba(61, 156, 151, 0.05);
+  background: var(--field-bg);
   border: var(--glass-border);
   color: var(--text-main);
   border-radius: var(--radius-sm);
   padding: 0.8rem 1rem;
+  max-width: 100%;
+  min-width: 0;
 }
 
 input::placeholder, textarea::placeholder {
@@ -133,7 +194,7 @@ input:focus {
   top: 0; left: 0; right: 0; bottom: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(255,255,255,0));
+  background: linear-gradient(135deg, var(--glass-highlight), rgba(255,255,255,0));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -195,12 +256,14 @@ input:focus {
 
 /* Typography Classes */
 .page-title {
-  font-size: 3rem;
+  font-size: clamp(1.9rem, 6vw, 3rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
   font-weight: 800;
   background: linear-gradient(135deg, var(--text-main), var(--primary-dark));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  margin-bottom: 2rem;
+  margin-bottom: clamp(1.2rem, 4vw, 2rem);
 }
 
 .subtitle {
@@ -215,6 +278,7 @@ input:focus {
 
 .success-bg { background: var(--success); }
 .danger-bg { background: var(--danger); }
+.primary-bg { background: linear-gradient(90deg, var(--primary-color), var(--primary-dark)); }
 
 /* Global Scrollbar */
 ::-webkit-scrollbar {
@@ -229,4 +293,30 @@ input:focus {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(61, 156, 151, 0.35);
+}
+
+/* Formularios y botones compartidos por varias pantallas */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.form-group input {
+  width: 100%;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+.btn-primary {
+  max-width: 100%;
 }

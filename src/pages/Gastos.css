@@ -131,7 +131,7 @@
   display: flex;
   align-items: center;
   padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--surface-soft);
   border-radius: var(--radius-md);
   border: 1px solid rgba(61, 156, 151, 0.06);
   transition: var(--transition-smooth);
@@ -202,7 +202,7 @@
 
 .budget-card {
   padding: 1.2rem;
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--surface-soft);
   border-radius: var(--radius-md);
   border: 1px solid rgba(61, 156, 151, 0.08);
   display: flex;
@@ -267,7 +267,7 @@
 }
 
 .budget-amounts.warning .spent {
-  color: #C98A3B;
+  color: var(--warn-text);
 }
 
 .budget-bar-bg {
@@ -359,7 +359,7 @@
   display: inline-flex;
   align-items: center;
   border-radius: var(--radius-full);
-  background: #fff;
+  background: var(--surface-solid);
   border: 1px solid rgba(61, 156, 151, 0.2);
   overflow: hidden;
 }
@@ -406,9 +406,60 @@
 
 .fixed-pill {
   background: rgba(201, 138, 59, 0.14);
-  color: #9A6A28;
+  color: var(--warn-text);
 }
 
 .monthly-summary span + span {
   margin-left: 0.8rem;
+}
+
+/* --- Adaptación a pantallas chicas --- */
+.category-btn {
+  min-width: 0;
+}
+
+.category-btn span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.expense-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .form-panel,
+  .list-panel,
+  .budgets-panel {
+    padding: 1.1rem;
+  }
+
+  .expense-item {
+    padding: 1rem;
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+
+  .list-header {
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .monthly-summary {
+    width: 100%;
+  }
+}
+
+.budgets-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+@media (max-width: 991px) {
+  .gastos-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
