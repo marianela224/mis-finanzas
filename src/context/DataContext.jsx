@@ -1,19 +1,24 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { db } from '../config/firebase';
-import { 
-  collection, 
-  doc, 
-  onSnapshot, 
-  setDoc, 
-  addDoc, 
-  updateDoc, 
-  deleteDoc, 
+import {
+  collection,
+  doc,
+  onSnapshot,
+  setDoc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
   getDocs,
   increment,
   query,
-  orderBy
+  orderBy,
+  writeBatch,
+  runTransaction
 } from 'firebase/firestore';
 import { useAuth } from './AuthContext';
+import { round2, parseAmount } from '../utils/money';
+import { categoryKeyOf, slugify, normalizeCustomName } from '../utils/categories';
+import { fixedInstanceId } from '../utils/fixed';
 
 const DataContext = createContext();
 
@@ -25,42 +30,72 @@ const DEFAULT_SAVINGS = [
   { id: 'ahorro-casa',   name: 'Casa',   target: 50000, current: 0, icon: 'Home',  order: 3 }
 ];
 
+const EMPTY_DATA = {
+  balance: 0,
+  balanceUsd: 0,
+  rate: 0,
+  currentMonth: '',
+  expenses: [],
+  extraIncomes: [],
+  history: [],
+  savings: DEFAULT_SAVINGS,
+  goals: [],
+  budgets: [],
+  customCategories: [],
+  fixedExpenses: []
+};
+
+const TOTAL_LISTENERS = 9;
+const BATCH_LIMIT = 400;
+
+const currencyOf = (item) => (item.currency === 'USD' ? 'USD' : 'ARS');
+
+const sumBy = (list, currency) =>
+  round2(
+    list
+      .filter((item) => currencyOf(item) === currency)
+      .reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+  );
+
+const totalsOf = (list) => ({ ARS: sumBy(list, 'ARS'), USD: sumBy(list, 'USD') });
+
+// Un gasto fijo recién se descuenta del saldo cuando se marca como pagado.
+const isCounted = (expense) => !expense.fixed || expense.status === 'paid';
+
+const instanceFromTemplate = (template) => ({
+  fixed: true,
+  fixedId: template.id,
+  status: 'pending',
+  paidBy: null,
+  user: null,
+  paidAt: null,
+  description: template.name,
+  amount: Number(template.amount) || 0,
+  currency: currencyOf(template),
+  category: template.category || 'otros',
+  customCategory: template.customCategory || null,
+  platform: template.platform || null,
+  dueDay: template.dueDay || null,
+  defaultPayer: template.defaultPayer || 'p1',
+  date: new Date().toISOString()
+});
+
 export const DataProvider = ({ children }) => {
   const { currentUser } = useAuth();
-  const [data, setData] = useState({
-    income: 0,
-    balance: 0,
-    currentMonth: '',
-    expenses: [],
-    extraIncomes: [],
-    history: [],
-    savings: DEFAULT_SAVINGS,
-    goals: [],
-    budgets: []
-  });
+  const [data, setData] = useState(EMPTY_DATA);
   const [loading, setLoading] = useState(true);
+  const creatingInstances = useRef(new Set());
 
   useEffect(() => {
     if (!currentUser) {
       setLoading(false);
-      setData({
-        income: 0,
-        balance: 0,
-        currentMonth: '',
-        expenses: [],
-        extraIncomes: [],
-        history: [],
-        savings: DEFAULT_SAVINGS,
-        goals: [],
-        budgets: []
-      });
+      setData(EMPTY_DATA);
       return;
     }
 
     setLoading(true);
     const uid = currentUser.uid;
     const unsubscribes = [];
-    const TOTAL_LISTENERS = 7;
     let listenersReady = 0;
 
     const markReady = () => {
@@ -70,48 +105,47 @@ export const DataProvider = ({ children }) => {
 
     const coupleRef = doc(db, 'couples', uid);
 
-    // --- Global ---
-    const unsubGlobal = onSnapshot(collection(coupleRef, 'global'), 
+    const listenCollection = (name, key, q = collection(coupleRef, name)) => {
+      const unsub = onSnapshot(
+        q,
+        (snapshot) => {
+          const items = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          setData((prev) => ({ ...prev, [key]: items }));
+          markReady();
+        },
+        (err) => { console.error(`Error ${name}:`, err); markReady(); }
+      );
+      unsubscribes.push(unsub);
+    };
+
+    // --- Global (saldo en pesos/dólares, cotización, mes) ---
+    unsubscribes.push(onSnapshot(
+      collection(coupleRef, 'global'),
       (snapshot) => {
-        let newGlobal = { income: 0, balance: 0, currentMonth: '' };
+        const next = { balance: 0, balanceUsd: 0, rate: 0, currentMonth: '' };
         snapshot.forEach((d) => {
-          if (d.id === 'income') newGlobal.income = d.data().value || 0;
-          if (d.id === 'balance') newGlobal.balance = d.data().value || 0;
-          if (d.id === 'month') newGlobal.currentMonth = d.data().name || '';
+          if (d.id === 'balance') next.balance = Number(d.data().value) || 0;
+          if (d.id === 'balanceUsd') next.balanceUsd = Number(d.data().value) || 0;
+          if (d.id === 'rate') next.rate = Number(d.data().value) || 0;
+          if (d.id === 'month') next.currentMonth = d.data().name || '';
         });
-        setData(prev => ({ ...prev, ...newGlobal }));
+        setData((prev) => ({ ...prev, ...next }));
         markReady();
       },
       (err) => { console.error('Error global:', err); markReady(); }
-    );
-    unsubscribes.push(unsubGlobal);
+    ));
 
-    // --- Gastos ---
-    const expensesQuery = query(collection(coupleRef, 'expenses'), orderBy('date', 'desc'));
-    const unsubExpenses = onSnapshot(expensesQuery, 
-      (snapshot) => {
-        const expenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        setData(prev => ({ ...prev, expenses }));
-        markReady();
-      },
-      (err) => { console.error('Error gastos:', err); markReady(); }
-    );
-    unsubscribes.push(unsubExpenses);
+    listenCollection('expenses', 'expenses', query(collection(coupleRef, 'expenses'), orderBy('date', 'desc')));
+    listenCollection('goals', 'goals', query(collection(coupleRef, 'goals'), orderBy('createdAt', 'desc')));
+    listenCollection('extraIncomes', 'extraIncomes');
+    listenCollection('history', 'history', query(collection(coupleRef, 'history'), orderBy('timestamp', 'desc')));
+    listenCollection('budgets', 'budgets');
+    listenCollection('customCategories', 'customCategories');
+    listenCollection('fixedExpenses', 'fixedExpenses');
 
-    // --- Metas ---
-    const goalsQuery = query(collection(coupleRef, 'goals'), orderBy('createdAt', 'desc'));
-    const unsubGoals = onSnapshot(goalsQuery, 
-      (snapshot) => {
-        const goals = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        setData(prev => ({ ...prev, goals }));
-        markReady();
-      },
-      (err) => { console.error('Error metas:', err); markReady(); }
-    );
-    unsubscribes.push(unsubGoals);
-
-    // --- Ahorros ---
-    const unsubSavings = onSnapshot(collection(coupleRef, 'savings'), 
+    // --- Ahorros (crea los de ejemplo la primera vez) ---
+    unsubscribes.push(onSnapshot(
+      collection(coupleRef, 'savings'),
       async (snapshot) => {
         if (snapshot.empty) {
           for (const saving of DEFAULT_SAVINGS) {
@@ -123,55 +157,20 @@ export const DataProvider = ({ children }) => {
             }
           }
         } else {
-          const savings = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          const savings = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
           savings.sort((a, b) => (a.order || 0) - (b.order || 0));
-          setData(prev => ({ ...prev, savings }));
+          setData((prev) => ({ ...prev, savings }));
         }
         markReady();
       },
       (err) => { console.error('Error ahorros:', err); markReady(); }
-    );
-    unsubscribes.push(unsubSavings);
-
-    // --- Ingresos Extra ---
-    const unsubExtra = onSnapshot(collection(coupleRef, 'extraIncomes'), 
-      (snapshot) => {
-        const extraIncomes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        setData(prev => ({ ...prev, extraIncomes }));
-        markReady();
-      },
-      (err) => { console.error('Error extra incomes:', err); markReady(); }
-    );
-    unsubscribes.push(unsubExtra);
-
-    // --- Historial ---
-    const historyQuery = query(collection(coupleRef, 'history'), orderBy('timestamp', 'desc'));
-    const unsubHistory = onSnapshot(historyQuery, 
-      (snapshot) => {
-        const history = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        setData(prev => ({ ...prev, history }));
-        markReady();
-      },
-      (err) => { console.error('Error historial:', err); markReady(); }
-    );
-    unsubscribes.push(unsubHistory);
-
-    // --- Presupuestos por categoría ---
-    const unsubBudgets = onSnapshot(collection(coupleRef, 'budgets'),
-      (snapshot) => {
-        const budgets = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        setData(prev => ({ ...prev, budgets }));
-        markReady();
-      },
-      (err) => { console.error('Error presupuestos:', err); markReady(); }
-    );
-    unsubscribes.push(unsubBudgets);
+    ));
 
     const failsafeTimer = setTimeout(() => setLoading(false), 5000);
 
     return () => {
       clearTimeout(failsafeTimer);
-      unsubscribes.forEach(unsub => unsub());
+      unsubscribes.forEach((unsub) => unsub());
     };
   }, [currentUser]);
 
@@ -180,79 +179,257 @@ export const DataProvider = ({ children }) => {
   const getCol = (colName) => collection(db, 'couples', currentUser.uid, colName);
   const getColDoc = (colName, id) => doc(db, 'couples', currentUser.uid, colName, id);
 
-  const updateIncome = async (amount) => {
-    if(!currentUser) return;
-    await setDoc(getGlobalDoc('income'), { value: parseFloat(amount) || 0 });
+  // --- Gastos fijos: cada mes (período) se crea sola una copia pendiente ---
+  useEffect(() => {
+    if (!currentUser || loading) return;
+    data.fixedExpenses
+      .filter((t) => t.active !== false)
+      .forEach((template) => {
+        const instanceId = fixedInstanceId(template.id);
+        if (data.expenses.some((e) => e.id === instanceId)) return;
+        if (creatingInstances.current.has(instanceId)) return;
+        creatingInstances.current.add(instanceId);
+        const ref = getColDoc('expenses', instanceId);
+        runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) tx.set(ref, instanceFromTemplate(template));
+        })
+          .catch((e) => console.error('Error creando gasto fijo del mes:', e))
+          .finally(() => creatingInstances.current.delete(instanceId));
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser, loading, data.fixedExpenses, data.expenses]);
+
+  const deleteDocsInBatches = async (refs) => {
+    for (let i = 0; i < refs.length; i += BATCH_LIMIT) {
+      const batch = writeBatch(db);
+      refs.slice(i, i + BATCH_LIMIT).forEach((ref) => batch.delete(ref));
+      await batch.commit();
+    }
   };
 
-  const updateBalance = async (amount) => {
-    if(!currentUser) return;
-    await setDoc(getGlobalDoc('balance'), { value: parseFloat(amount) || 0 });
+  // --- Saldo, cotización y mes ---
+  const updateBalance = async (amount, currency = 'ARS') => {
+    if (!currentUser) return;
+    const docId = currency === 'USD' ? 'balanceUsd' : 'balance';
+    await setDoc(getGlobalDoc(docId), { value: parseAmount(amount) });
   };
 
-  const addExpense = async (expense) => {
-    if(!currentUser) return;
-    await addDoc(getCol('expenses'), expense);
-  };
-
-  const deleteExpense = async (id) => {
-    if(!currentUser) return;
-    await deleteDoc(getColDoc('expenses', id));
+  const updateRate = async (amount) => {
+    if (!currentUser) return;
+    await setDoc(getGlobalDoc('rate'), { value: parseAmount(amount) });
   };
 
   const updateCurrentMonth = async (monthName) => {
-    if(!currentUser) return;
+    if (!currentUser) return;
     await setDoc(getGlobalDoc('month'), { name: monthName });
   };
 
+  // --- Categorías propias ("Otros" con nombre) ---
+  const rememberCustomCategory = async (name) => {
+    if (!currentUser) return;
+    const clean = normalizeCustomName(name);
+    const slug = slugify(clean);
+    if (!slug) return;
+    if (data.customCategories.some((c) => c.id === slug)) return;
+    await setDoc(getColDoc('customCategories', slug), {
+      name: clean,
+      createdAt: new Date().toISOString()
+    });
+  };
+
+  const deleteCustomCategory = async (slug) => {
+    if (!currentUser) return;
+    await deleteDoc(getColDoc('customCategories', slug));
+    await deleteDoc(getColDoc('budgets', `c_${slug}`));
+  };
+
+  // --- Gastos ---
+  const addExpense = async (expense) => {
+    if (!currentUser) return;
+    const customCategory = expense.category === 'otros' ? normalizeCustomName(expense.customCategory) : '';
+    await addDoc(getCol('expenses'), {
+      ...expense,
+      amount: parseAmount(expense.amount),
+      currency: expense.currency === 'USD' ? 'USD' : 'ARS',
+      customCategory: customCategory || null
+    });
+    if (customCategory) await rememberCustomCategory(customCategory);
+  };
+
+  const deleteExpense = async (id) => {
+    if (!currentUser) return;
+    await deleteDoc(getColDoc('expenses', id));
+  };
+
+  // --- Ingresos del mes ---
   const addExtraIncome = async (extra) => {
-    if(!currentUser) return;
+    if (!currentUser) return;
     await addDoc(getCol('extraIncomes'), {
       ...extra,
-      amount: parseFloat(extra.amount) || 0,
+      amount: parseAmount(extra.amount),
+      currency: extra.currency === 'USD' ? 'USD' : 'ARS',
       date: new Date().toISOString()
     });
   };
 
   const deleteExtraIncome = async (id) => {
-    if(!currentUser) return;
+    if (!currentUser) return;
     await deleteDoc(getColDoc('extraIncomes', id));
   };
 
+  // --- Gastos fijos ---
+  const addFixedExpense = async (fixed) => {
+    if (!currentUser) return;
+    const ref = doc(getCol('fixedExpenses'));
+    const template = {
+      name: fixed.name,
+      amount: parseAmount(fixed.amount),
+      currency: fixed.currency === 'USD' ? 'USD' : 'ARS',
+      category: fixed.category || 'otros',
+      customCategory: fixed.category === 'otros' ? normalizeCustomName(fixed.customCategory) || null : null,
+      platform: fixed.platform || null,
+      dueDay: fixed.dueDay ? Number(fixed.dueDay) : null,
+      defaultPayer: fixed.defaultPayer || 'p1',
+      active: true,
+      createdAt: new Date().toISOString()
+    };
+    const batch = writeBatch(db);
+    batch.set(ref, template);
+    batch.set(getColDoc('expenses', fixedInstanceId(ref.id)), instanceFromTemplate({ id: ref.id, ...template }));
+    await batch.commit();
+    if (template.customCategory) await rememberCustomCategory(template.customCategory);
+  };
+
+  // scope 'month': solo la copia de este mes · 'forward': de acá en adelante
+  const updateFixedExpense = async (id, changes, scope = 'forward') => {
+    if (!currentUser) return;
+    const clean = {};
+    if (changes.name !== undefined) clean.name = changes.name;
+    if (changes.amount !== undefined) clean.amount = parseAmount(changes.amount);
+    if (changes.currency !== undefined) clean.currency = changes.currency === 'USD' ? 'USD' : 'ARS';
+    if (changes.dueDay !== undefined) clean.dueDay = changes.dueDay ? Number(changes.dueDay) : null;
+    if (changes.defaultPayer !== undefined) clean.defaultPayer = changes.defaultPayer;
+
+    const instanceChanges = { ...clean };
+    if (clean.name !== undefined) {
+      instanceChanges.description = clean.name;
+      delete instanceChanges.name;
+    }
+    delete instanceChanges.defaultPayer;
+    const instance = data.expenses.find((e) => e.id === fixedInstanceId(id));
+
+    if (scope === 'forward') {
+      await updateDoc(getColDoc('fixedExpenses', id), clean);
+      if (instance && instance.status !== 'paid' && Object.keys(instanceChanges).length) {
+        await updateDoc(getColDoc('expenses', instance.id), instanceChanges);
+      }
+    } else if (instance && Object.keys(instanceChanges).length) {
+      await updateDoc(getColDoc('expenses', instance.id), instanceChanges);
+    }
+  };
+
+  const payFixedExpense = async (id, payerKey, payerName) => {
+    if (!currentUser) return;
+    await updateDoc(getColDoc('expenses', fixedInstanceId(id)), {
+      status: 'paid',
+      paidBy: payerKey,
+      user: payerName,
+      paidAt: new Date().toISOString()
+    });
+  };
+
+  const unpayFixedExpense = async (id) => {
+    if (!currentUser) return;
+    await updateDoc(getColDoc('expenses', fixedInstanceId(id)), {
+      status: 'pending',
+      paidBy: null,
+      user: null,
+      paidAt: null
+    });
+  };
+
+  const dropPendingInstance = async (id) => {
+    const instance = data.expenses.find((e) => e.id === fixedInstanceId(id));
+    if (instance && instance.status !== 'paid') {
+      await deleteDoc(getColDoc('expenses', instance.id));
+    }
+  };
+
+  const pauseFixedExpense = async (id) => {
+    if (!currentUser) return;
+    await updateDoc(getColDoc('fixedExpenses', id), { active: false });
+    await dropPendingInstance(id);
+  };
+
+  const resumeFixedExpense = async (id) => {
+    if (!currentUser) return;
+    await updateDoc(getColDoc('fixedExpenses', id), { active: true });
+  };
+
+  const deleteFixedExpense = async (id) => {
+    if (!currentUser) return;
+    await dropPendingInstance(id);
+    await deleteDoc(getColDoc('fixedExpenses', id));
+  };
+
+  // --- Cierre y borrado de meses ---
   const closeMonth = async () => {
-    if(!currentUser) return;
-    const totalExtra = data.extraIncomes.reduce((sum, i) => sum + (parseFloat(i.amount) || 0), 0);
-    const totalInc = (parseFloat(data.income) || 0) + totalExtra;
-    const totalExp = data.expenses.reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
-    
+    if (!currentUser) return;
+    const counted = data.expenses.filter(isCounted);
+    const expenseTotals = totalsOf(counted);
+    const incomeTotals = totalsOf(data.extraIncomes);
+    const finalArs = round2(data.balance + incomeTotals.ARS - expenseTotals.ARS);
+    const finalUsd = round2(data.balanceUsd + incomeTotals.USD - expenseTotals.USD);
+    const rate = data.rate > 0 ? data.rate : 0;
+    const toArsEq = (t) => round2(t.ARS + (rate ? t.USD * rate : 0));
+
     await addDoc(getCol('history'), {
       month: data.currentMonth,
-      income: totalInc,
-      expenses: totalExp,
-      balance: (parseFloat(data.balance) || 0) + totalInc,
+      income: toArsEq(incomeTotals),
+      expenses: toArsEq(expenseTotals),
+      incomeArs: incomeTotals.ARS,
+      incomeUsd: incomeTotals.USD,
+      expensesArs: expenseTotals.ARS,
+      expensesUsd: expenseTotals.USD,
+      balance: finalArs,
+      balanceUsd: finalUsd,
+      rate,
       timestamp: new Date().toISOString()
     });
 
     const expenseDocs = await getDocs(getCol('expenses'));
-    for (const d of expenseDocs.docs) {
-      await deleteDoc(d.ref);
-    }
-
     const extraDocs = await getDocs(getCol('extraIncomes'));
-    for (const d of extraDocs.docs) {
-      await deleteDoc(d.ref);
-    }
+    await deleteDocsInBatches([...expenseDocs.docs, ...extraDocs.docs].map((d) => d.ref));
+
+    // Lo que sobra pasa como "dinero en cuenta" del mes siguiente
+    await setDoc(getGlobalDoc('balance'), { value: finalArs });
+    await setDoc(getGlobalDoc('balanceUsd'), { value: finalUsd });
   };
 
+  const deleteHistoryRecord = async (id) => {
+    if (!currentUser) return null;
+    const record = data.history.find((h) => h.id === id);
+    await deleteDoc(getColDoc('history', id));
+    return record || null;
+  };
+
+  const restoreHistoryRecord = async (record) => {
+    if (!currentUser || !record) return;
+    const { id, ...rest } = record;
+    await setDoc(getColDoc('history', id), rest);
+  };
+
+  // --- Ahorros ---
   const addSavingContribution = async (id, amount) => {
-    if(!currentUser) return;
+    if (!currentUser) return;
     await updateDoc(getColDoc('savings', id), {
-      current: increment(parseFloat(amount) || 0)
+      current: increment(parseAmount(amount))
     });
   };
 
   const addSaving = async (savingData) => {
-    if(!currentUser) return;
+    if (!currentUser) return;
     const { id, ...dataToSave } = savingData;
     const docId = id || `saving-${Date.now()}`;
     await setDoc(getColDoc('savings', docId), {
@@ -263,19 +440,20 @@ export const DataProvider = ({ children }) => {
   };
 
   const deleteSaving = async (id) => {
-    if(!currentUser) return;
+    if (!currentUser) return;
     await deleteDoc(getColDoc('savings', id));
   };
 
   const updateSavingTarget = async (id, newTarget) => {
-    if(!currentUser) return;
+    if (!currentUser) return;
     await updateDoc(getColDoc('savings', id), {
-      target: parseFloat(newTarget) || 0
+      target: parseAmount(newTarget)
     });
   };
 
+  // --- Metas ---
   const addGoal = async (title) => {
-    if(!currentUser) return;
+    if (!currentUser) return;
     await addDoc(getCol('goals'), {
       title,
       completed: false,
@@ -284,8 +462,8 @@ export const DataProvider = ({ children }) => {
   };
 
   const toggleGoal = async (id) => {
-    if(!currentUser) return;
-    const goal = data.goals.find(g => g.id === id);
+    if (!currentUser) return;
+    const goal = data.goals.find((g) => g.id === id);
     if (goal) {
       await updateDoc(getColDoc('goals', id), {
         completed: !goal.completed
@@ -294,53 +472,94 @@ export const DataProvider = ({ children }) => {
   };
 
   const deleteGoal = async (id) => {
-    if(!currentUser) return;
+    if (!currentUser) return;
     await deleteDoc(getColDoc('goals', id));
   };
 
+  // --- Presupuestos por categoría ---
   const setBudgetLimit = async (category, limit) => {
-    if(!currentUser) return;
+    if (!currentUser) return;
     await setDoc(getColDoc('budgets', category), {
       category,
-      limit: parseFloat(limit) || 0
+      limit: parseAmount(limit)
     });
   };
 
   const deleteBudgetLimit = async (category) => {
-    if(!currentUser) return;
+    if (!currentUser) return;
     await deleteDoc(getColDoc('budgets', category));
   };
 
-  const totalExtraIncome = data.extraIncomes.reduce(
-    (sum, inc) => sum + (parseFloat(inc.amount) || 0), 0
-  );
-  const totalIncome = (parseFloat(data.income) || 0) + totalExtraIncome;
-  
-  const totalExpenses = data.expenses.reduce(
-    (sum, exp) => sum + (parseFloat(exp.amount) || 0), 0
-  );
-  const availableBalance =
-    (parseFloat(data.balance) || 0) + totalIncome;
+  // --- Totales (siempre separados por moneda) ---
+  const rate = data.rate > 0 ? data.rate : 0;
+  const countedExpenses = data.expenses.filter(isCounted);
+  const pendingFixedList = data.expenses.filter((e) => e.fixed && e.status !== 'paid');
 
-  const expensesByCategory = data.expenses.reduce((acc, exp) => {
-    const cat = exp.category || 'otros';
-    acc[cat] = (acc[cat] || 0) + (parseFloat(exp.amount) || 0);
+  const expensesTotals = totalsOf(countedExpenses);
+  const incomeTotals = totalsOf(data.extraIncomes);
+  const pendingFixedTotals = totalsOf(pendingFixedList);
+  const availableTotals = {
+    ARS: round2(data.balance + incomeTotals.ARS - expensesTotals.ARS),
+    USD: round2(data.balanceUsd + incomeTotals.USD - expensesTotals.USD)
+  };
+  const monthMoneyTotals = {
+    ARS: round2(data.balance + incomeTotals.ARS),
+    USD: round2(data.balanceUsd + incomeTotals.USD)
+  };
+
+  // Pesos "equivalentes" usando la cotización que cargaron (si no hay, los dólares no se convierten)
+  const toArsEquivalent = (totals) => round2(totals.ARS + (rate ? totals.USD * rate : 0));
+  const amountToArs = (item) => {
+    const amount = Number(item.amount) || 0;
+    if (currencyOf(item) === 'USD') return rate ? amount * rate : 0;
+    return amount;
+  };
+
+  const usesUsd =
+    data.balanceUsd !== 0 ||
+    rate > 0 ||
+    data.expenses.some((e) => currencyOf(e) === 'USD') ||
+    data.extraIncomes.some((i) => currencyOf(i) === 'USD') ||
+    data.fixedExpenses.some((f) => currencyOf(f) === 'USD');
+
+  const expensesByCategory = countedExpenses.reduce((acc, exp) => {
+    const key = categoryKeyOf(exp);
+    acc[key] = round2((acc[key] || 0) + amountToArs(exp));
     return acc;
   }, {});
 
   const value = {
     ...data,
-    totalExpenses,
-    availableBalance,
+    rate,
+    usesUsd,
+    expensesTotals,
+    incomeTotals,
+    availableTotals,
+    monthMoneyTotals,
+    pendingFixedTotals,
+    pendingFixedCount: pendingFixedList.length,
+    countedExpenses,
+    toArsEquivalent,
     expensesByCategory,
-    updateIncome,
     updateBalance,
+    updateRate,
+    updateCurrentMonth,
     addExpense,
     deleteExpense,
-    updateCurrentMonth,
     addExtraIncome,
     deleteExtraIncome,
+    rememberCustomCategory,
+    deleteCustomCategory,
+    addFixedExpense,
+    updateFixedExpense,
+    payFixedExpense,
+    unpayFixedExpense,
+    pauseFixedExpense,
+    resumeFixedExpense,
+    deleteFixedExpense,
     closeMonth,
+    deleteHistoryRecord,
+    restoreHistoryRecord,
     addSavingContribution,
     addSaving,
     deleteSaving,
@@ -349,9 +568,7 @@ export const DataProvider = ({ children }) => {
     toggleGoal,
     deleteGoal,
     setBudgetLimit,
-    deleteBudgetLimit,
-    totalExtraIncome,
-    totalIncome
+    deleteBudgetLimit
   };
 
   return (

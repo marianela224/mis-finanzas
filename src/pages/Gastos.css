@@ -323,3 +323,92 @@
     text-align: right;
   }
 }
+
+/* --- Monto con puntos, categoría propia y etiquetas --- */
+.field-help {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  opacity: 0.9;
+  line-height: 1.4;
+}
+
+.custom-category-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  background: rgba(95, 189, 184, 0.1);
+  border: 1px dashed rgba(61, 156, 151, 0.35);
+}
+
+.custom-category-box label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--primary-dark);
+}
+
+.custom-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.custom-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  background: #fff;
+  border: 1px solid rgba(61, 156, 151, 0.2);
+  overflow: hidden;
+}
+
+.custom-chip button {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.custom-chip button:hover {
+  background: rgba(95, 189, 184, 0.15);
+}
+
+.custom-chip .chip-remove {
+  padding: 0.35rem 0.5rem;
+  color: var(--text-muted);
+  border-left: 1px solid rgba(61, 156, 151, 0.12);
+  display: flex;
+  align-items: center;
+}
+
+.custom-chip .chip-remove:hover {
+  color: var(--danger);
+  background: rgba(224, 133, 133, 0.12);
+}
+
+.expense-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.category-pill {
+  padding: 0.1rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: rgba(95, 189, 184, 0.14);
+  color: var(--primary-dark);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.fixed-pill {
+  background: rgba(201, 138, 59, 0.14);
+  color: #9A6A28;
+}
+
+.monthly-summary span + span {
+  margin-left: 0.8rem;
+}

@@ -1,0 +1,38 @@
+.money-input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Selector de moneda ($ / US$) que acompaña a los campos de monto */
+.currency-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: rgba(61, 156, 151, 0.08);
+  border: 1px solid rgba(61, 156, 151, 0.12);
+  gap: 2px;
+}
+
+.currency-toggle button {
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.currency-toggle button.active {
+  background: #fff;
+  color: var(--primary-dark);
+  box-shadow: 0 2px 8px rgba(61, 156, 151, 0.18);
+}
+
+.amount-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.amount-row .money-input {
+  flex: 1;
+  min-width: 0;
+}

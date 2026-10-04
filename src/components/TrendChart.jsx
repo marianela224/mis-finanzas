@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { formatMoney } from '../utils/money';
 import './TrendChart.css';
 
 const CHART_WIDTH = 680;
@@ -121,11 +122,11 @@ const TrendChart = ({ data }) => {
         <div className="trend-headline">
           <div className="headline-stat">
             <span className="headline-label">Ingresos</span>
-            <span className="headline-value income">${latest.income.toLocaleString('es-AR')}</span>
+            <span className="headline-value income">{formatMoney(latest.income)}</span>
           </div>
           <div className="headline-stat">
             <span className="headline-label">Gastos</span>
-            <span className="headline-value expenses">${latest.expenses.toLocaleString('es-AR')}</span>
+            <span className="headline-value expenses">{formatMoney(latest.expenses)}</span>
           </div>
         </div>
       </div>
@@ -257,12 +258,12 @@ const TrendChart = ({ data }) => {
             <div className="tooltip-row">
               <span className="tooltip-dot income"></span>
               <span>Ingresos</span>
-              <strong>${hovered.income.toLocaleString('es-AR')}</strong>
+              <strong>{formatMoney(hovered.income)}</strong>
             </div>
             <div className="tooltip-row">
               <span className="tooltip-dot expenses"></span>
               <span>Gastos</span>
-              <strong>${hovered.expenses.toLocaleString('es-AR')}</strong>
+              <strong>{formatMoney(hovered.expenses)}</strong>
             </div>
           </div>
         )}

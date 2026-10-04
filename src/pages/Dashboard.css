@@ -494,3 +494,119 @@
   .savings-card { grid-column: span 12; }
   .main-amount { font-size: 3rem; }
 }
+
+/* --- Montos con moneda, dólares y gastos fijos --- */
+.field-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.field-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.fields-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.editable-field {
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.edit-group .money-input {
+  width: 170px;
+}
+
+.use-usd-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius-full);
+  background: rgba(61, 156, 151, 0.06);
+  border: 1px dashed rgba(61, 156, 151, 0.35);
+  color: var(--primary-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.use-usd-link:hover {
+  background: rgba(61, 156, 151, 0.12);
+}
+
+.usd-lines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  margin: -1rem 0 1rem;
+}
+
+.usd-main {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--primary-dark);
+}
+
+.usd-equivalent {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.main-amount.is-long { font-size: 3.4rem; }
+.main-amount.is-xlong { font-size: 2.8rem; }
+.expenses-card .card-amount.is-long { font-size: 2.4rem; }
+.expenses-card .card-amount.is-xlong { font-size: 2rem; }
+
+.pending-fixed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-full);
+  background: rgba(201, 138, 59, 0.12);
+  border: 1px solid rgba(201, 138, 59, 0.3);
+  color: #9A6A28;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  align-self: flex-start;
+}
+
+.pending-fixed-chip:hover {
+  background: rgba(201, 138, 59, 0.2);
+}
+
+.progress-hint {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.extra-form-stack {
+  flex-direction: column;
+}
+
+.extra-form-stack input {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .main-amount.is-long { font-size: 2.2rem; }
+  .main-amount.is-xlong { font-size: 1.8rem; }
+  .expenses-card .card-amount.is-long { font-size: 1.9rem; }
+  .expenses-card .card-amount.is-xlong { font-size: 1.6rem; }
+  .edit-group .money-input { width: 140px; }
+}

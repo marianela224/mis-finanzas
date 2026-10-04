@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Plane, Car, Home as HomeIcon, Plus, Edit2, Check, Trash2, Heart, Gift, Coffee, ShoppingBag, Zap, Briefcase } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import MoneyInput from '../components/MoneyInput';
+import { formatMoney, numberToInput, parseAmount } from '../utils/money';
 import './Ahorros.css';
 
 const iconMap = {
@@ -45,8 +47,8 @@ const Ahorros = () => {
   };
 
   const handleAddContribution = (id) => {
-    const amount = contributions[id];
-    if (amount && !isNaN(amount) && Number(amount) > 0) {
+    const amount = parseAmount(contributions[id]);
+    if (amount > 0) {
       addSavingContribution(id, amount);
       setContributions(prev => ({ ...prev, [id]: '' }));
     }
@@ -54,12 +56,12 @@ const Ahorros = () => {
 
   const startEditingTarget = (saving) => {
     setEditingTarget(saving.id);
-    setTempTarget(saving.target);
+    setTempTarget(numberToInput(saving.target));
   };
 
   const saveTarget = (id) => {
-    const val = parseFloat(tempTarget);
-    if (!isNaN(val)) {
+    const val = parseAmount(tempTarget);
+    if (val > 0) {
       updateSavingTarget(id, val);
     }
     setEditingTarget(null);
@@ -67,10 +69,10 @@ const Ahorros = () => {
 
   const handleCreateSaving = (e) => {
     e.preventDefault();
-    if (newName && newTarget) {
+    if (newName && parseAmount(newTarget) > 0) {
       addSaving({
         name: newName,
-        target: parseFloat(newTarget),
+        target: parseAmount(newTarget),
         icon: newIcon,
         current: 0
       });
@@ -138,18 +140,18 @@ const Ahorros = () => {
               <div className="saving-details">
                 <div className="detail-row">
                   <span className="label">Ahorrado:</span>
-                  <span className="value success-text">${parseFloat(saving.current).toLocaleString('es-AR')}</span>
+                  <span className="value success-text">{formatMoney(saving.current)}</span>
                 </div>
                 
                 <div className="detail-row meta-row">
                   <span className="label">Meta:</span>
                   {editingTarget === saving.id ? (
                     <div className="edit-target-group">
-                      <input 
-                        type="number"
+                      <MoneyInput
                         value={tempTarget}
-                        onChange={(e) => setTempTarget(e.target.value)}
+                        onChange={setTempTarget}
                         className="target-input"
+                        placeholder="0,00"
                       />
                       <button onClick={() => saveTarget(saving.id)} className="icon-btn success">
                         <Check size={16} />
@@ -157,7 +159,7 @@ const Ahorros = () => {
                     </div>
                   ) : (
                     <div className="view-target-group">
-                      <span className="value">${parseFloat(saving.target).toLocaleString('es-AR')}</span>
+                      <span className="value">{formatMoney(saving.target)}</span>
                       <button onClick={() => startEditingTarget(saving)} className="icon-btn">
                         <Edit2 size={14} />
                       </button>
@@ -180,18 +182,15 @@ const Ahorros = () => {
                   />
                 </div>
                 <div className="remaining-text">
-                  Faltan ${ (parseFloat(saving.target) - parseFloat(saving.current) > 0 
-                    ? parseFloat(saving.target) - parseFloat(saving.current) 
-                    : 0).toLocaleString('es-AR') }
+                  Faltan {formatMoney(Math.max(parseFloat(saving.target) - parseFloat(saving.current), 0))}
                 </div>
               </div>
 
               <div className="contribution-action">
-                <input 
-                  type="number" 
+                <MoneyInput
                   placeholder="Sumar al fondo..."
                   value={contributions[saving.id] || ''}
-                  onChange={(e) => handleContributionChange(saving.id, e.target.value)}
+                  onChange={(value) => handleContributionChange(saving.id, value)}
                 />
                 <button 
                   className="btn-primary small-btn"
@@ -242,11 +241,10 @@ const Ahorros = () => {
               
               <div className="form-group">
                 <label>Meta ($)</label>
-                <input 
-                  type="number" 
+                <MoneyInput
                   value={newTarget}
-                  onChange={(e) => setNewTarget(e.target.value)}
-                  placeholder="0.00"
+                  onChange={setNewTarget}
+                  placeholder="0,00"
                   required
                 />
               </div>

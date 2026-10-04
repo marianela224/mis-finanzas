@@ -1,26 +1,78 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Wallet, TrendingDown, Target, Edit2, Check, Plus, Trash2, Calendar, Archive, Users, LineChart } from 'lucide-react';
+import { Wallet, TrendingDown, Target, Edit2, Check, Plus, Trash2, Calendar, Archive, LineChart, Repeat } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import TrendChart from '../components/TrendChart';
+import MoneyInput from '../components/MoneyInput';
+import CurrencyToggle from '../components/CurrencyToggle';
+import { formatMoney, numberToInput, parseAmount } from '../utils/money';
 import './Dashboard.css';
 
+const amountSizeClass = (text) => {
+  if (text.length > 17) return 'is-xlong';
+  if (text.length > 13) return 'is-long';
+  return '';
+};
+
+const EditableMoney = ({
+  label, hint, value, currency, isEditing, tempValue,
+  onTempChange, onStart, onSave, onCancel
+}) => (
+  <div className="editable-field">
+    <div className="field-text">
+      <span className="field-label">{label}</span>
+      {hint && <span className="field-hint">{hint}</span>}
+    </div>
+    {isEditing ? (
+      <div className="edit-group">
+        <MoneyInput
+          value={tempValue}
+          onChange={onTempChange}
+          className="edit-input"
+          placeholder="0,00"
+          autoFocus
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') onSave();
+            if (e.key === 'Escape') onCancel();
+          }}
+        />
+        <button onClick={onSave} className="icon-btn success" aria-label="Guardar">
+          <Check size={16} />
+        </button>
+      </div>
+    ) : (
+      <div className="view-group">
+        <span>{formatMoney(value, currency)}</span>
+        <button onClick={onStart} className="icon-btn" aria-label={`Editar ${label}`}>
+          <Edit2 size={14} />
+        </button>
+      </div>
+    )}
+  </div>
+);
+
 const Dashboard = () => {
-  const { 
-    balance, 
-    income, 
+  const {
+    balance,
+    balanceUsd,
+    rate,
+    usesUsd,
     currentMonth,
-    availableBalance, 
-    totalExpenses, 
-    totalExtraIncome,
-    totalIncome,
+    availableTotals,
+    expensesTotals,
+    incomeTotals,
+    monthMoneyTotals,
+    pendingFixedTotals,
+    pendingFixedCount,
+    countedExpenses,
+    toArsEquivalent,
     extraIncomes,
-    expenses,
     savings,
     history,
     updateBalance,
-    updateIncome,
+    updateRate,
     updateCurrentMonth,
     addExtraIncome,
     deleteExtraIncome,
@@ -30,49 +82,35 @@ const Dashboard = () => {
 
   const { coupleData } = useAuth();
 
-  const [isEditingBalance, setIsEditingBalance] = useState(false);
-  const [isEditingIncome, setIsEditingIncome] = useState(false);
-  const [isEditingMonth, setIsEditingMonth] = useState(false);
+  const [editing, setEditing] = useState(null); // 'month' | 'balance' | 'balanceUsd' | 'rate'
+  const [tempValue, setTempValue] = useState('');
+  const [forceUsd, setForceUsd] = useState(false);
   const [showExtraForm, setShowExtraForm] = useState(false);
-
-  const [tempBalance, setTempBalance] = useState(balance);
-  const [tempIncome, setTempIncome] = useState(income);
-  const [tempMonth, setTempMonth] = useState(currentMonth);
-
   const [extraAmount, setExtraAmount] = useState('');
   const [extraDesc, setExtraDesc] = useState('');
+  const [extraCurrency, setExtraCurrency] = useState('ARS');
 
-  useEffect(() => {
-    if (!isEditingBalance) setTempBalance(balance);
-  }, [balance, isEditingBalance]);
+  const showUsdFields = usesUsd || forceUsd;
 
-  useEffect(() => {
-    if (!isEditingIncome) setTempIncome(income);
-  }, [income, isEditingIncome]);
-
-  useEffect(() => {
-    if (!isEditingMonth) setTempMonth(currentMonth);
-  }, [currentMonth, isEditingMonth]);
-
-  const handleSaveBalance = () => {
-    updateBalance(tempBalance);
-    setIsEditingBalance(false);
+  const startEdit = (field, current) => {
+    setEditing(field);
+    setTempValue(field === 'month' ? current : numberToInput(current));
   };
 
-  const handleSaveIncome = () => {
-    updateIncome(tempIncome);
-    setIsEditingIncome(false);
-  };
+  const cancelEdit = () => setEditing(null);
 
-  const handleSaveMonth = () => {
-    updateCurrentMonth(tempMonth);
-    setIsEditingMonth(false);
+  const saveEdit = () => {
+    if (editing === 'month') updateCurrentMonth(tempValue);
+    if (editing === 'balance') updateBalance(tempValue, 'ARS');
+    if (editing === 'balanceUsd') updateBalance(tempValue, 'USD');
+    if (editing === 'rate') updateRate(tempValue);
+    setEditing(null);
   };
 
   const handleAddExtra = (e) => {
     e.preventDefault();
-    if (extraAmount && extraDesc) {
-      addExtraIncome({ amount: extraAmount, description: extraDesc });
+    if (parseAmount(extraAmount) > 0 && extraDesc) {
+      addExtraIncome({ amount: extraAmount, description: extraDesc, currency: extraCurrency });
       setExtraAmount('');
       setExtraDesc('');
       setShowExtraForm(false);
@@ -80,14 +118,25 @@ const Dashboard = () => {
   };
 
   const handleCloseMonth = () => {
-    if (window.confirm(`¿Estás seguro de cerrar el mes "${currentMonth}"? Esto guardará los totales en el historial y limpiará los gastos actuales.`)) {
+    const pendingNote = pendingFixedCount > 0
+      ? `\n\nOjo: quedan ${pendingFixedCount} gasto(s) fijo(s) sin pagar; no se descuentan del saldo.`
+      : '';
+    if (window.confirm(
+      `¿Cerrar el mes "${currentMonth}"?\n\nSe guardan los totales en el historial, se limpian los gastos e ingresos del mes y lo que sobre pasa como "dinero en cuenta" del mes siguiente.${pendingNote}`
+    )) {
       closeMonth();
     }
   };
 
-  const totalSavingsTarget = savings.reduce((sum, s) => sum + parseFloat(s.target), 0);
-  const totalSavingsCurrent = savings.reduce((sum, s) => sum + parseFloat(s.current), 0);
+  const totalSavingsTarget = savings.reduce((sum, s) => sum + (parseFloat(s.target) || 0), 0);
+  const totalSavingsCurrent = savings.reduce((sum, s) => sum + (parseFloat(s.current) || 0), 0);
   const savingsProgress = totalSavingsTarget > 0 ? (totalSavingsCurrent / totalSavingsTarget) * 100 : 0;
+
+  const spentEquivalent = toArsEquivalent(expensesTotals);
+  const monthMoneyEquivalent = toArsEquivalent(monthMoneyTotals);
+  const spentPct = monthMoneyEquivalent > 0 ? (spentEquivalent / monthMoneyEquivalent) * 100 : 0;
+  const hasUnconvertedUsd = !rate && (expensesTotals.USD !== 0 || monthMoneyTotals.USD !== 0);
+  const availableEquivalent = toArsEquivalent(availableTotals);
 
   const shortLabel = (name) => {
     const s = (name || '').trim();
@@ -96,7 +145,7 @@ const Dashboard = () => {
   };
 
   const trendData = useMemo(() => {
-    const chronological = [...history].reverse().slice(-5).map(h => ({
+    const chronological = [...history].reverse().slice(-5).map((h) => ({
       label: shortLabel(h.month),
       fullLabel: h.month || 'Mes anterior',
       income: parseFloat(h.income) || 0,
@@ -105,25 +154,25 @@ const Dashboard = () => {
     const current = {
       label: shortLabel(currentMonth || 'Actual'),
       fullLabel: currentMonth || 'Mes actual',
-      income: totalIncome,
-      expenses: totalExpenses,
+      income: toArsEquivalent(incomeTotals),
+      expenses: spentEquivalent,
       isCurrent: true
     };
     return [...chronological, current];
-  }, [history, currentMonth, totalIncome, totalExpenses]);
+  }, [history, currentMonth, incomeTotals, spentEquivalent, toArsEquivalent]);
 
   const cardVariants = {
     hidden: { opacity: 0, y: 30, scale: 0.95 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
+    visible: {
+      opacity: 1,
+      y: 0,
       scale: 1,
-      transition: { 
+      transition: {
         type: "spring",
         stiffness: 100,
         damping: 15,
-        duration: 0.6 
-      } 
+        duration: 0.6
+      }
     },
     hover: {
       y: -10,
@@ -133,10 +182,13 @@ const Dashboard = () => {
     }
   };
 
+  const availableText = formatMoney(availableTotals.ARS);
+  const expensesText = formatMoney(expensesTotals.ARS);
+
   return (
     <div className="dashboard-container">
       <div className="dashboard-header">
-        <motion.h1 
+        <motion.h1
           className="page-title"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -144,29 +196,34 @@ const Dashboard = () => {
           Resumen General
         </motion.h1>
 
-        <motion.div 
+        <motion.div
           className="month-selector glass-panel"
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
         >
           <Calendar size={20} className="calendar-icon" />
-          {isEditingMonth ? (
+          {editing === 'month' ? (
             <div className="edit-group">
-              <input 
-                type="text" 
-                value={tempMonth} 
-                onChange={(e) => setTempMonth(e.target.value)}
+              <input
+                type="text"
+                value={tempValue}
+                onChange={(e) => setTempValue(e.target.value)}
                 placeholder="Mes..."
                 className="edit-input-month"
+                autoFocus
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') saveEdit();
+                  if (e.key === 'Escape') cancelEdit();
+                }}
               />
-              <button onClick={handleSaveMonth} className="icon-btn success">
+              <button onClick={saveEdit} className="icon-btn success" aria-label="Guardar mes">
                 <Check size={18} />
               </button>
             </div>
           ) : (
             <div className="view-group">
               <span className="current-month-text">{currentMonth || 'Definir Mes'}</span>
-              <button onClick={() => setIsEditingMonth(true)} className="icon-btn">
+              <button onClick={() => startEdit('month', currentMonth)} className="icon-btn" aria-label="Editar mes">
                 <Edit2 size={16} />
               </button>
             </div>
@@ -180,7 +237,7 @@ const Dashboard = () => {
 
       <div className="summary-grid">
         {/* Available Balance Card */}
-        <motion.div 
+        <motion.div
           className="glass-panel summary-card balance-card"
           variants={cardVariants}
           initial="hidden"
@@ -192,96 +249,109 @@ const Dashboard = () => {
             <Wallet className="card-icon" size={24} />
             <h3>Saldo Disponible</h3>
           </div>
-          <div className="card-amount main-amount">
-            ${availableBalance.toLocaleString('es-AR')}
+          <div className={`card-amount main-amount ${amountSizeClass(availableText)}`}>
+            {availableText}
           </div>
-          
-          <div className="editable-field mt-4">
-            <span className="field-label">Base en cuenta:</span>
-            {isEditingBalance ? (
-              <div className="edit-group">
-                <input 
-                  type="number" 
-                  value={tempBalance} 
-                  onChange={(e) => setTempBalance(e.target.value)}
-                  className="edit-input"
-                />
-                <button onClick={handleSaveBalance} className="icon-btn success">
-                  <Check size={16} />
-                </button>
-              </div>
-            ) : (
-              <div className="view-group">
-                <span>${parseFloat(balance).toLocaleString('es-AR')}</span>
-                <button onClick={() => setIsEditingBalance(true)} className="icon-btn">
-                  <Edit2 size={14} />
-                </button>
-              </div>
-            )}
-          </div>
+          {showUsdFields && (
+            <div className="usd-lines">
+              <span className="usd-main">{formatMoney(availableTotals.USD, 'USD')}</span>
+              {rate > 0 && availableTotals.USD !== 0 && (
+                <span className="usd-equivalent">
+                  ≈ {formatMoney(availableEquivalent)} en total
+                </span>
+              )}
+            </div>
+          )}
 
-          <div className="editable-field">
-            <span className="field-label">Ingreso Base:</span>
-            {isEditingIncome ? (
-              <div className="edit-group">
-                <input 
-                  type="number" 
-                  value={tempIncome} 
-                  onChange={(e) => setTempIncome(e.target.value)}
-                  className="edit-input"
+          <div className="fields-stack mt-4">
+            <EditableMoney
+              label="Dinero en cuenta"
+              hint="Lo que tenían al empezar el mes"
+              value={balance}
+              currency="ARS"
+              isEditing={editing === 'balance'}
+              tempValue={tempValue}
+              onTempChange={setTempValue}
+              onStart={() => startEdit('balance', balance)}
+              onSave={saveEdit}
+              onCancel={cancelEdit}
+            />
+
+            {showUsdFields ? (
+              <>
+                <EditableMoney
+                  label="Dinero en cuenta (US$)"
+                  value={balanceUsd}
+                  currency="USD"
+                  isEditing={editing === 'balanceUsd'}
+                  tempValue={tempValue}
+                  onTempChange={setTempValue}
+                  onStart={() => startEdit('balanceUsd', balanceUsd)}
+                  onSave={saveEdit}
+                  onCancel={cancelEdit}
                 />
-                <button onClick={handleSaveIncome} className="icon-btn success">
-                  <Check size={16} />
-                </button>
-              </div>
+                <EditableMoney
+                  label="Cotización del dólar"
+                  hint="1 US$ equivale a… (para sumar todo en pesos)"
+                  value={rate}
+                  currency="ARS"
+                  isEditing={editing === 'rate'}
+                  tempValue={tempValue}
+                  onTempChange={setTempValue}
+                  onStart={() => startEdit('rate', rate)}
+                  onSave={saveEdit}
+                  onCancel={cancelEdit}
+                />
+              </>
             ) : (
-              <div className="view-group">
-                <span>${parseFloat(income).toLocaleString('es-AR')}</span>
-                <button onClick={() => setIsEditingIncome(true)} className="icon-btn">
-                  <Edit2 size={14} />
-                </button>
-              </div>
+              <button type="button" className="use-usd-link" onClick={() => setForceUsd(true)}>
+                <Plus size={14} /> Usar también dólares
+              </button>
             )}
           </div>
 
           <div className="extra-income-section mt-4">
             <div className="section-header">
-              <span className="field-label">Ingresos Extras:</span>
-              <button className="add-extra-btn" onClick={() => setShowExtraForm(!showExtraForm)}>
+              <span className="field-label">Ingresos del mes:</span>
+              <button className="add-extra-btn" onClick={() => setShowExtraForm(!showExtraForm)} aria-label="Agregar ingreso">
                 <Plus size={14} />
               </button>
             </div>
 
             {showExtraForm && (
-              <form onSubmit={handleAddExtra} className="extra-form-mini">
-                <input 
-                  type="text" 
-                  placeholder="Desc." 
+              <form onSubmit={handleAddExtra} className="extra-form-mini extra-form-stack">
+                <input
+                  type="text"
+                  placeholder="Ej. Sueldo, venta..."
                   value={extraDesc}
                   onChange={(e) => setExtraDesc(e.target.value)}
                   required
                 />
-                <input 
-                  type="number" 
-                  placeholder="$" 
-                  value={extraAmount}
-                  onChange={(e) => setExtraAmount(e.target.value)}
-                  required
-                />
-                <button type="submit" className="icon-btn success"><Check size={16} /></button>
+                <div className="amount-row">
+                  <MoneyInput
+                    placeholder="0,00"
+                    value={extraAmount}
+                    onChange={setExtraAmount}
+                    required
+                  />
+                  <CurrencyToggle value={extraCurrency} onChange={setExtraCurrency} />
+                  <button type="submit" className="icon-btn success" aria-label="Guardar ingreso">
+                    <Check size={16} />
+                  </button>
+                </div>
               </form>
             )}
 
             <div className="extra-list">
               {extraIncomes.length === 0 ? (
-                <span className="empty-text">Sin extras registrados</span>
+                <span className="empty-text">Todavía no registraron ingresos este mes</span>
               ) : (
-                extraIncomes.map(inc => (
+                extraIncomes.map((inc) => (
                   <div key={inc.id} className="extra-item">
                     <span className="extra-desc">{inc.description}</span>
                     <div className="extra-val-group">
-                      <span className="extra-amount">+${parseFloat(inc.amount).toLocaleString('es-AR')}</span>
-                      <button onClick={() => deleteExtraIncome(inc.id)} className="delete-mini">
+                      <span className="extra-amount">+{formatMoney(inc.amount, inc.currency)}</span>
+                      <button onClick={() => deleteExtraIncome(inc.id)} className="delete-mini" aria-label="Eliminar ingreso">
                         <Trash2 size={12} />
                       </button>
                     </div>
@@ -289,17 +359,19 @@ const Dashboard = () => {
                 ))
               )}
             </div>
-            
-            {totalExtraIncome > 0 && (
+
+            {(incomeTotals.ARS > 0 || incomeTotals.USD > 0) && (
               <div className="total-extra-footer">
-                Total Extra: <span>+${totalExtraIncome.toLocaleString('es-AR')}</span>
+                Total ingresos:{' '}
+                {incomeTotals.ARS > 0 && <span>+{formatMoney(incomeTotals.ARS)}</span>}
+                {incomeTotals.USD > 0 && <span>+{formatMoney(incomeTotals.USD, 'USD')}</span>}
               </div>
             )}
           </div>
         </motion.div>
 
         {/* Shared Wallet Widget */}
-        <motion.div 
+        <motion.div
           className="glass-panel shared-wallet-widget"
           variants={cardVariants}
           initial="hidden"
@@ -330,7 +402,7 @@ const Dashboard = () => {
         </motion.div>
 
         {/* Expenses Card */}
-        <motion.div 
+        <motion.div
           className="glass-panel summary-card expenses-card"
           variants={cardVariants}
           initial="hidden"
@@ -343,26 +415,47 @@ const Dashboard = () => {
             <TrendingDown className="card-icon danger-text" size={24} />
             <h3>Gastos del Mes</h3>
           </div>
-          <div className="card-amount danger-text">
-            ${totalExpenses.toLocaleString('es-AR')}
+          <div className={`card-amount danger-text ${amountSizeClass(expensesText)}`}>
+            {expensesText}
           </div>
+          {expensesTotals.USD !== 0 && (
+            <div className="usd-lines">
+              <span className="usd-main danger-text">{formatMoney(expensesTotals.USD, 'USD')}</span>
+            </div>
+          )}
+          {pendingFixedCount > 0 && (
+            <Link to="/gastos" className="pending-fixed-chip">
+              <Repeat size={14} />
+              <span>
+                Fijos por pagar: {pendingFixedTotals.ARS > 0 && formatMoney(pendingFixedTotals.ARS)}
+                {pendingFixedTotals.ARS > 0 && pendingFixedTotals.USD > 0 && ' + '}
+                {pendingFixedTotals.USD > 0 && formatMoney(pendingFixedTotals.USD, 'USD')}
+                {' '}({pendingFixedCount})
+              </span>
+            </Link>
+          )}
           <div className="progress-bar-container mt-4">
             <div className="progress-bar-bg">
-              <motion.div 
+              <motion.div
                 className="progress-bar-fill danger-bg"
                 initial={{ width: 0 }}
-                animate={{ width: `${Math.min((totalExpenses / (parseFloat(totalIncome) || 1)) * 100, 100)}%` }}
+                animate={{ width: `${Math.min(spentPct, 100)}%` }}
                 transition={{ duration: 1, ease: "easeOut" }}
               />
             </div>
             <span className="progress-text">
-              {((totalExpenses / (parseFloat(totalIncome) || 1)) * 100).toFixed(1)}% de los ingresos
+              {spentPct.toFixed(1)}% del dinero del mes
             </span>
+            {hasUnconvertedUsd && (
+              <span className="progress-hint">
+                Cargá la cotización del dólar para sumar los dólares al porcentaje.
+              </span>
+            )}
           </div>
         </motion.div>
 
         {/* Savings Card */}
-        <motion.div 
+        <motion.div
           className="glass-panel summary-card savings-card"
           variants={cardVariants}
           initial="hidden"
@@ -380,7 +473,7 @@ const Dashboard = () => {
           </div>
           <div className="progress-bar-container mt-4">
             <div className="progress-bar-bg">
-              <motion.div 
+              <motion.div
                 className="progress-bar-fill success-bg"
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.min(savingsProgress, 100)}%` }}
@@ -388,14 +481,14 @@ const Dashboard = () => {
               />
             </div>
             <span className="progress-text">
-              ${totalSavingsCurrent.toLocaleString('es-AR')} / ${totalSavingsTarget.toLocaleString('es-AR')}
+              {formatMoney(totalSavingsCurrent)} / {formatMoney(totalSavingsTarget)}
             </span>
           </div>
         </motion.div>
       </div>
 
       {/* Recent Expenses Section */}
-      <motion.div 
+      <motion.div
         className="glass-panel recent-expenses-panel"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -406,18 +499,18 @@ const Dashboard = () => {
             <TrendingDown className="card-icon danger-text" size={20} />
             <h2>Gastos Recientes</h2>
           </div>
-          <a href="/gastos" className="view-all-link">Ver todos</a>
+          <Link to="/gastos" className="view-all-link">Ver todos</Link>
         </div>
 
         <div className="recent-expenses-list">
-          {expenses.length === 0 ? (
+          {countedExpenses.length === 0 ? (
             <div className="empty-recent">
               <p>No hay gastos registrados este mes.</p>
             </div>
           ) : (
-            expenses.slice(0, 5).map((expense, index) => (
-              <motion.div 
-                key={expense.id} 
+            countedExpenses.slice(0, 5).map((expense, index) => (
+              <motion.div
+                key={expense.id}
                 className="recent-expense-item"
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -426,16 +519,19 @@ const Dashboard = () => {
                 <div className="expense-main">
                   <span className="expense-desc">{expense.description}</span>
                   <span className="expense-date">
-                    {new Date(expense.date).toLocaleDateString('es-AR', { day: '2-digit', month: 'short' })}
+                    {new Date(expense.paidAt || expense.date).toLocaleDateString('es-AR', { day: '2-digit', month: 'short' })}
+                    {expense.fixed && ' · fijo'}
                   </span>
                 </div>
                 <div className="expense-side">
                   <span className="expense-amount danger-text">
-                    -${parseFloat(expense.amount).toLocaleString('es-AR')}
+                    -{formatMoney(expense.amount, expense.currency)}
                   </span>
-                  <button onClick={() => deleteExpense(expense.id)} className="delete-mini">
-                    <Trash2 size={14} />
-                  </button>
+                  {!expense.fixed && (
+                    <button onClick={() => deleteExpense(expense.id)} className="delete-mini" aria-label="Eliminar gasto">
+                      <Trash2 size={14} />
+                    </button>
+                  )}
                 </div>
               </motion.div>
             ))
