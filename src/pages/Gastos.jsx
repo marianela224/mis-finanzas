@@ -5,6 +5,7 @@ import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import MoneyInput from '../components/MoneyInput';
 import CurrencyToggle from '../components/CurrencyToggle';
+import FixedExpenses from '../components/FixedExpenses';
 import { formatMoney, numberToInput, parseAmount } from '../utils/money';
 import {
   CATEGORIES,
@@ -277,6 +278,8 @@ const Gastos = () => {
           </div>
         </motion.div>
       </div>
+
+      <FixedExpenses />
 
       {/* Budgets Panel */}
       <motion.div

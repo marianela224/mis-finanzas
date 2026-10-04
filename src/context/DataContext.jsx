@@ -367,9 +367,15 @@ export const DataProvider = ({ children }) => {
     await updateDoc(getColDoc('fixedExpenses', id), { active: true });
   };
 
+  // Al dar de baja, un pago ya hecho este mes se conserva como gasto común.
   const deleteFixedExpense = async (id) => {
     if (!currentUser) return;
-    await dropPendingInstance(id);
+    const instance = data.expenses.find((e) => e.id === fixedInstanceId(id));
+    if (instance && instance.status === 'paid') {
+      await updateDoc(getColDoc('expenses', instance.id), { fixed: false, fixedId: null });
+    } else if (instance) {
+      await deleteDoc(getColDoc('expenses', instance.id));
+    }
     await deleteDoc(getColDoc('fixedExpenses', id));
   };
 
