@@ -54,7 +54,7 @@
 }
 
 .user-greeting {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.95rem;
   color: var(--text-muted);
   margin-bottom: 2.5rem;

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
   /* La app tiene tema claro y oscuro propios; así el navegador no los "fuerza" por su cuenta */
@@ -21,7 +21,7 @@
   --text-muted: #708482;
 
   /* Typography */
-  --font-display: 'Outfit', sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Inter', sans-serif;
 
   /* Glassmorphism & Depth */
@@ -43,6 +43,7 @@
   --transition-smooth: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Superficies y detalles que cambian entre modo claro y oscuro */
+  --track: rgba(61, 156, 151, 0.14);
   --surface-soft: rgba(255, 255, 255, 0.3);
   --surface-mid: rgba(255, 255, 255, 0.5);
   --surface-strong: rgba(255, 255, 255, 0.92);
@@ -76,6 +77,7 @@
     --shadow-float: 0 20px 40px -14px rgba(0, 0, 0, 0.55);
     --shadow-glow-mint: 0 10px 24px rgba(95, 189, 184, 0.2);
 
+    --track: rgba(255, 255, 255, 0.1);
     --surface-soft: rgba(255, 255, 255, 0.05);
     --surface-mid: rgba(255, 255, 255, 0.09);
     --surface-strong: rgba(19, 37, 34, 0.96);
@@ -110,6 +112,7 @@ body {
   background-color: var(--bg-main);
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: lining-nums;
   min-height: 100vh;
   overflow-x: hidden;
   position: relative;
@@ -140,11 +143,12 @@ body::before {
 
 h1, h2, h3, h4, .page-title {
   font-family: var(--font-display);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
 }
 
 button {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   cursor: pointer;
   border: none;
   background: none;
@@ -259,7 +263,7 @@ input:focus {
   font-size: clamp(1.9rem, 6vw, 3rem);
   line-height: 1.15;
   overflow-wrap: anywhere;
-  font-weight: 800;
+  font-weight: 700;
   background: linear-gradient(135deg, var(--text-main), var(--primary-dark));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -319,4 +323,20 @@ input:focus {
 
 .btn-primary {
   max-width: 100%;
+}
+
+/* Los montos usan cifras de ancho fijo para que queden alineadas en columna */
+.card-amount,
+.main-amount,
+.expense-amount,
+.fixed-amount,
+.stat-value,
+.usd-main,
+.extra-amount,
+.detail-row .value,
+.view-group span,
+.budget-amounts,
+.money-input,
+.summary-pill strong {
+  font-variant-numeric: lining-nums tabular-nums;
 }

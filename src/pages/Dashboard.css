@@ -706,3 +706,46 @@
   .expenses-card .card-amount.is-xlong { font-size: clamp(1.05rem, 5.6vw, 1.4rem); }
   .savings-card .card-amount { font-size: clamp(1.5rem, 8vw, 2.2rem); }
 }
+
+/* Gráficos por categoría */
+.donut-card {
+  grid-column: span 7;
+}
+
+.compare-card {
+  grid-column: span 5;
+}
+
+@media (max-width: 1200px) {
+  .donut-card,
+  .compare-card {
+    grid-column: span 12;
+  }
+}
+
+/* Gastos recientes: la fila se acomoda si el monto es largo */
+.recent-expense-item {
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.recent-expense-item .expense-main {
+  flex: 1 1 130px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.recent-expense-item .expense-side {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+@media (max-width: 480px) {
+  .recent-expense-item {
+    padding: 0.9rem;
+  }
+
+  .recent-expense-item .expense-amount {
+    font-size: 1.05rem;
+  }
+}

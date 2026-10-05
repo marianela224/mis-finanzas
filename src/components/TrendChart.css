@@ -159,3 +159,18 @@
     align-items: flex-start;
   }
 }
+
+/* Los montos del encabezado no se parten en dos líneas */
+.headline-value {
+  white-space: nowrap;
+}
+
+.trend-headline {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 480px) {
+  .headline-value {
+    font-size: 1.05rem;
+  }
+}

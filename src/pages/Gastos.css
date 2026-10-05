@@ -463,3 +463,33 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Con la barra lateral visible el espacio es justo: una sola columna hasta 1199px */
+@media (max-width: 1199px) {
+  .gastos-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.expense-item {
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+
+.expense-item .expense-icon {
+  margin-right: 0;
+}
+
+.expense-item .expense-details {
+  flex: 1 1 140px;
+}
+
+.expense-item .expense-amount {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .expense-item .expense-amount {
+    font-size: 1.15rem;
+  }
+}

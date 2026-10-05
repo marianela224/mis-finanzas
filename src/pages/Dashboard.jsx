@@ -1,12 +1,15 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Wallet, TrendingDown, Target, Edit2, Check, Plus, Trash2, Calendar, Archive, LineChart, Repeat } from 'lucide-react';
+import { Wallet, TrendingDown, Target, Edit2, Check, Plus, Trash2, Calendar, Archive, LineChart, Repeat, PieChart, ArrowLeftRight } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import TrendChart from '../components/TrendChart';
 import MoneyInput from '../components/MoneyInput';
 import CurrencyToggle from '../components/CurrencyToggle';
+import CategoryDonut from '../components/CategoryDonut';
+import CategoryComparison from '../components/CategoryComparison';
+import { colorForCategory, labelForCategoryKey } from '../utils/categories';
 import { formatMoney, numberToInput, parseAmount } from '../utils/money';
 import './Dashboard.css';
 
@@ -67,6 +70,8 @@ const Dashboard = () => {
     pendingFixedTotals,
     pendingFixedCount,
     countedExpenses,
+    expensesByCategory,
+    customCategories,
     toArsEquivalent,
     extraIncomes,
     savings,
@@ -160,6 +165,37 @@ const Dashboard = () => {
     };
     return [...chronological, current];
   }, [history, currentMonth, incomeTotals, spentEquivalent, toArsEquivalent]);
+
+  // Dona: categorías de mayor a menor; las más chicas se juntan en "Resto"
+  const donutData = useMemo(() => {
+    const entries = Object.entries(expensesByCategory)
+      .filter(([, amount]) => amount > 0)
+      .map(([key, amount]) => ({ key, label: labelForCategoryKey(key, customCategories), amount, color: colorForCategory(key) }))
+      .sort((a, b) => b.amount - a.amount);
+    if (entries.length <= 7) return entries;
+    const head = entries.slice(0, 6);
+    const restAmount = entries.slice(6).reduce((sum, e) => sum + e.amount, 0);
+    return [...head, { key: 'resto', label: 'Resto', amount: restAmount, color: '#9FB3B0' }];
+  }, [expensesByCategory, customCategories]);
+  const donutTotal = donutData.reduce((sum, e) => sum + e.amount, 0);
+
+  // Comparación contra el último mes cerrado (si guardó el detalle por categoría)
+  const lastClosed = history[0];
+  const compareRows = useMemo(() => {
+    if (!lastClosed?.byCategory) return [];
+    const prevMap = Object.fromEntries(lastClosed.byCategory.map((c) => [c.key, c]));
+    const keys = new Set([...Object.keys(expensesByCategory), ...Object.keys(prevMap)]);
+    return [...keys]
+      .map((key) => ({
+        key,
+        label: prevMap[key]?.label || labelForCategoryKey(key, customCategories),
+        cur: expensesByCategory[key] || 0,
+        prev: prevMap[key]?.amount || 0
+      }))
+      .filter((r) => r.cur > 0 || r.prev > 0)
+      .sort((a, b) => Math.max(b.cur, b.prev) - Math.max(a.cur, a.prev))
+      .slice(0, 6);
+  }, [lastClosed, expensesByCategory, customCategories]);
 
   const cardVariants = {
     hidden: { opacity: 0, y: 30, scale: 0.95 },
@@ -484,6 +520,37 @@ const Dashboard = () => {
               {formatMoney(totalSavingsCurrent)} / {formatMoney(totalSavingsTarget)}
             </span>
           </div>
+        </motion.div>
+        {/* Donut: en qué se va la plata */}
+        <motion.div
+          className="glass-panel summary-card donut-card"
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          transition={{ delay: 0.4 }}
+          layout
+        >
+          <div className="card-header">
+            <PieChart className="card-icon" size={24} />
+            <h3>¿En qué se va la plata?</h3>
+          </div>
+          <CategoryDonut data={donutData} total={donutTotal} usdNote={!rate && expensesTotals.USD !== 0} />
+        </motion.div>
+
+        {/* Comparación con el mes anterior */}
+        <motion.div
+          className="glass-panel summary-card compare-card"
+          variants={cardVariants}
+          initial="hidden"
+          animate="visible"
+          transition={{ delay: 0.5 }}
+          layout
+        >
+          <div className="card-header">
+            <ArrowLeftRight className="card-icon" size={24} />
+            <h3>Este mes vs. el anterior</h3>
+          </div>
+          <CategoryComparison rows={compareRows} prevLabel={lastClosed ? (lastClosed.month || 'Mes anterior') : ''} />
         </motion.div>
       </div>
 

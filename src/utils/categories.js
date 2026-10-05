@@ -63,3 +63,38 @@ export const categoryLabelOf = (expense) => {
   if (expense.category === 'otros' && expense.customCategory) return expense.customCategory;
   return getCategory(expense.category)?.label || 'Otros';
 };
+
+// Colores pastel para los gráficos (combinan con el turquesa de la app)
+export const CATEGORY_COLORS = {
+  alquiler: '#5FBDB8',
+  comida: '#E0A857',
+  servicios: '#8FA7E8',
+  suscripciones: '#D68FB5',
+  transporte: '#7FC8A9',
+  hogar: '#C99BDB',
+  compras: '#E39B7A',
+  expensas: '#6FB1D9',
+  otros: '#B9A58A'
+};
+
+const CUSTOM_PALETTE = ['#9AA5E8', '#E58FA6', '#86C8C0', '#D9B26F', '#B58FD6', '#7FB9E0', '#E0A08A'];
+
+// Las categorías propias reciben siempre el mismo color según su nombre
+export const colorForCategory = (key) => {
+  if (CATEGORY_COLORS[key]) return CATEGORY_COLORS[key];
+  let hash = 0;
+  for (const ch of String(key)) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return CUSTOM_PALETTE[hash % CUSTOM_PALETTE.length];
+};
+
+export const labelForCategoryKey = (key, customCategories = []) => {
+  const base = getCategory(key);
+  if (base) return base.label;
+  if (String(key).startsWith('c_')) {
+    const found = customCategories.find((c) => `c_${c.id}` === key);
+    if (found) return found.name;
+    const raw = String(key).slice(2).replace(/-/g, ' ');
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }
+  return 'Otros';
+};

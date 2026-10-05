@@ -17,7 +17,7 @@ import {
 } from 'firebase/firestore';
 import { useAuth } from './AuthContext';
 import { round2, parseAmount } from '../utils/money';
-import { categoryKeyOf, slugify, normalizeCustomName } from '../utils/categories';
+import { categoryKeyOf, categoryLabelOf, slugify, normalizeCustomName } from '../utils/categories';
 import { fixedInstanceId } from '../utils/fixed';
 
 const DataContext = createContext();
@@ -390,6 +390,14 @@ export const DataProvider = ({ children }) => {
     const rate = data.rate > 0 ? data.rate : 0;
     const toArsEq = (t) => round2(t.ARS + (rate ? t.USD * rate : 0));
 
+    const byCategory = {};
+    counted.forEach((e) => {
+      const amount = currencyOf(e) === 'USD' ? (rate ? Number(e.amount) * rate : 0) : Number(e.amount) || 0;
+      const key = categoryKeyOf(e);
+      if (!byCategory[key]) byCategory[key] = { key, label: categoryLabelOf(e), amount: 0 };
+      byCategory[key].amount = round2(byCategory[key].amount + amount);
+    });
+
     await addDoc(getCol('history'), {
       month: data.currentMonth,
       income: toArsEq(incomeTotals),
@@ -401,6 +409,7 @@ export const DataProvider = ({ children }) => {
       balance: finalArs,
       balanceUsd: finalUsd,
       rate,
+      byCategory: Object.values(byCategory).filter((c) => c.amount > 0),
       timestamp: new Date().toISOString()
     });
 
@@ -429,9 +438,14 @@ export const DataProvider = ({ children }) => {
   // --- Ahorros ---
   const addSavingContribution = async (id, amount) => {
     if (!currentUser) return;
-    await updateDoc(getColDoc('savings', id), {
-      current: increment(parseAmount(amount))
-    });
+    const value = parseAmount(amount);
+    const saving = data.savings.find((s) => s.id === id);
+    const update = {
+      current: increment(value),
+      contributedTotal: increment(value)
+    };
+    if (!saving?.firstContributionAt) update.firstContributionAt = new Date().toISOString();
+    await updateDoc(getColDoc('savings', id), update);
   };
 
   const addSaving = async (savingData) => {
