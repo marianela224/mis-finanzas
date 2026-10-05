@@ -188,123 +188,6 @@
   color: var(--danger);
 }
 
-/* Budgets Panel */
-.budgets-panel {
-  padding: 2rem;
-}
-
-.budgets-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1.2rem;
-  margin-top: 1.5rem;
-}
-
-.budget-card {
-  padding: 1.2rem;
-  background: var(--surface-soft);
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(61, 156, 151, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-}
-
-.budget-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.budget-card-title {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-weight: 600;
-  color: var(--text-main);
-  font-size: 0.95rem;
-}
-
-.budget-edit-btn {
-  color: var(--text-muted);
-  padding: 0.4rem;
-  border-radius: 50%;
-  background: rgba(61, 156, 151, 0.06);
-}
-
-.budget-edit-btn:hover {
-  color: var(--primary-dark);
-  background: rgba(95, 189, 184, 0.15);
-}
-
-.budget-limit-input {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.budget-limit-input input {
-  flex: 1;
-  padding: 0.5rem 0.7rem;
-  font-size: 0.9rem;
-}
-
-.budget-amounts {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.budget-amounts .spent {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text-main);
-}
-
-.budget-amounts.over .spent {
-  color: var(--danger);
-}
-
-.budget-amounts.warning .spent {
-  color: var(--warn-text);
-}
-
-.budget-bar-bg {
-  height: 8px;
-  background: rgba(61, 156, 151, 0.1);
-  border-radius: 4px;
-  overflow: hidden;
-  border: 1px solid rgba(61, 156, 151, 0.06);
-}
-
-.budget-bar-fill {
-  height: 100%;
-  border-radius: 4px;
-  background: var(--success);
-  transition: width 0.6s ease-out;
-}
-
-.budget-bar-fill.warning {
-  background: #E0A857;
-}
-
-.budget-bar-fill.over {
-  background: var(--danger);
-}
-
-.budget-no-limit {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  font-style: italic;
-}
-
-.budget-alert-text {
-  font-size: 0.78rem;
-  color: var(--danger);
-  font-weight: 600;
-}
-
 @media (max-width: 991px) {
   .gastos-layout {
     grid-template-columns: 1fr;
@@ -431,8 +314,7 @@
 
 @media (max-width: 480px) {
   .form-panel,
-  .list-panel,
-  .budgets-panel {
+  .list-panel {
     padding: 1.1rem;
   }
 
@@ -452,10 +334,6 @@
   .monthly-summary {
     width: 100%;
   }
-}
-
-.budgets-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
 }
 
 @media (max-width: 991px) {

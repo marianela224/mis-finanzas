@@ -40,12 +40,11 @@ const EMPTY_DATA = {
   history: [],
   savings: DEFAULT_SAVINGS,
   goals: [],
-  budgets: [],
   customCategories: [],
   fixedExpenses: []
 };
 
-const TOTAL_LISTENERS = 9;
+const TOTAL_LISTENERS = 8;
 const BATCH_LIMIT = 400;
 
 const currencyOf = (item) => (item.currency === 'USD' ? 'USD' : 'ARS');
@@ -139,7 +138,6 @@ export const DataProvider = ({ children }) => {
     listenCollection('goals', 'goals', query(collection(coupleRef, 'goals'), orderBy('createdAt', 'desc')));
     listenCollection('extraIncomes', 'extraIncomes');
     listenCollection('history', 'history', query(collection(coupleRef, 'history'), orderBy('timestamp', 'desc')));
-    listenCollection('budgets', 'budgets');
     listenCollection('customCategories', 'customCategories');
     listenCollection('fixedExpenses', 'fixedExpenses');
 
@@ -241,7 +239,6 @@ export const DataProvider = ({ children }) => {
   const deleteCustomCategory = async (slug) => {
     if (!currentUser) return;
     await deleteDoc(getColDoc('customCategories', slug));
-    await deleteDoc(getColDoc('budgets', `c_${slug}`));
   };
 
   // --- Gastos ---
@@ -496,20 +493,6 @@ export const DataProvider = ({ children }) => {
     await deleteDoc(getColDoc('goals', id));
   };
 
-  // --- Presupuestos por categoría ---
-  const setBudgetLimit = async (category, limit) => {
-    if (!currentUser) return;
-    await setDoc(getColDoc('budgets', category), {
-      category,
-      limit: parseAmount(limit)
-    });
-  };
-
-  const deleteBudgetLimit = async (category) => {
-    if (!currentUser) return;
-    await deleteDoc(getColDoc('budgets', category));
-  };
-
   // --- Totales (siempre separados por moneda) ---
   const rate = data.rate > 0 ? data.rate : 0;
   const countedExpenses = data.expenses.filter(isCounted);
@@ -586,9 +569,7 @@ export const DataProvider = ({ children }) => {
     updateSavingTarget,
     addGoal,
     toggleGoal,
-    deleteGoal,
-    setBudgetLimit,
-    deleteBudgetLimit
+    deleteGoal
   };
 
   return (

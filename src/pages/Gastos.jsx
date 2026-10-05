@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Receipt, Trash2, User, Edit2, Check, AlertTriangle, X } from 'lucide-react';
+import { Plus, Receipt, Trash2, User, X } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import MoneyInput from '../components/MoneyInput';
 import CurrencyToggle from '../components/CurrencyToggle';
 import FixedExpenses from '../components/FixedExpenses';
-import { formatMoney, numberToInput, parseAmount } from '../utils/money';
+import { formatMoney, parseAmount } from '../utils/money';
 import {
-  CATEGORIES,
   VARIABLE_CATEGORY_IDS,
   getCategory,
   categoryLabelOf,
@@ -24,9 +23,6 @@ const Gastos = () => {
     addExpense,
     deleteExpense,
     expensesTotals,
-    budgets,
-    expensesByCategory,
-    setBudgetLimit,
     customCategories,
     deleteCustomCategory
   } = useData();
@@ -38,25 +34,12 @@ const Gastos = () => {
   const [category, setCategory] = useState('comida');
   const [customCategory, setCustomCategory] = useState('');
   const [expenseUser, setExpenseUser] = useState('');
-  const [editingBudget, setEditingBudget] = useState(null);
-  const [budgetInput, setBudgetInput] = useState('');
 
   useEffect(() => {
     if (coupleData && !expenseUser) {
       setExpenseUser(coupleData.person1);
     }
   }, [coupleData, expenseUser]);
-
-  const getBudgetLimit = (key) => {
-    const b = budgets.find((b) => b.id === key);
-    return b ? parseFloat(b.limit) || 0 : 0;
-  };
-
-  const handleSaveBudget = (key) => {
-    setBudgetLimit(key, budgetInput);
-    setEditingBudget(null);
-    setBudgetInput('');
-  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -83,16 +66,6 @@ const Gastos = () => {
     const Icon = cat ? cat.icon : Receipt;
     return <Icon size={20} />;
   };
-
-  // Tarjetas de presupuesto: las categorías de siempre + las que creó el usuario.
-  // Alquiler, expensas y plataformas aparecen solo si ya tienen gasto o límite.
-  const budgetCards = [
-    ...CATEGORIES.filter((c) => {
-      if (VARIABLE_CATEGORY_IDS.includes(c.id)) return true;
-      return (expensesByCategory[c.id] || 0) > 0 || getBudgetLimit(c.id) > 0;
-    }).map((c) => ({ key: c.id, label: c.label, icon: c.icon })),
-    ...customCategories.map((c) => ({ key: `c_${c.id}`, label: c.name, icon: CustomCategoryIcon }))
-  ];
 
   return (
     <div className="gastos-container">
@@ -280,91 +253,6 @@ const Gastos = () => {
       </div>
 
       <FixedExpenses />
-
-      {/* Budgets Panel */}
-      <motion.div
-        className="glass-panel budgets-panel"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-      >
-        <div className="list-header">
-          <h2>Presupuesto por Categoría</h2>
-        </div>
-
-        <div className="budgets-grid">
-          {budgetCards.map((cat) => {
-            const limit = getBudgetLimit(cat.key);
-            const spent = expensesByCategory[cat.key] || 0;
-            const pct = limit > 0 ? Math.min((spent / limit) * 100, 100) : 0;
-            const isOver = limit > 0 && spent > limit;
-            const isWarning = limit > 0 && !isOver && spent / limit >= 0.85;
-
-            return (
-              <div key={cat.key} className="budget-card">
-                <div className="budget-card-header">
-                  <div className="budget-card-title">
-                    <cat.icon size={18} />
-                    <span>{cat.label}</span>
-                  </div>
-                  {editingBudget === cat.key ? (
-                    <button className="budget-edit-btn" onClick={() => handleSaveBudget(cat.key)} aria-label="Guardar límite">
-                      <Check size={16} />
-                    </button>
-                  ) : (
-                    <button
-                      className="budget-edit-btn"
-                      onClick={() => {
-                        setEditingBudget(cat.key);
-                        setBudgetInput(numberToInput(limit));
-                      }}
-                      aria-label={`Editar límite de ${cat.label}`}
-                    >
-                      <Edit2 size={14} />
-                    </button>
-                  )}
-                </div>
-
-                {editingBudget === cat.key ? (
-                  <div className="budget-limit-input">
-                    <MoneyInput
-                      placeholder="Monto máximo"
-                      value={budgetInput}
-                      onChange={setBudgetInput}
-                      autoFocus
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') handleSaveBudget(cat.key);
-                        if (e.key === 'Escape') setEditingBudget(null);
-                      }}
-                    />
-                  </div>
-                ) : limit > 0 ? (
-                  <>
-                    <div className={`budget-amounts ${isOver ? 'over' : isWarning ? 'warning' : ''}`}>
-                      <span className="spent">{formatMoney(spent)}</span>
-                      <span>de {formatMoney(limit)}</span>
-                    </div>
-                    <div className="budget-bar-bg">
-                      <div
-                        className={`budget-bar-fill ${isOver ? 'over' : isWarning ? 'warning' : ''}`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    {isOver && (
-                      <span className="budget-alert-text">
-                        <AlertTriangle size={12} style={{ verticalAlign: 'text-bottom', marginRight: 4 }} />
-                        Superaste el presupuesto
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <span className="budget-no-limit">Sin límite definido</span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </motion.div>
     </div>
   );
 };

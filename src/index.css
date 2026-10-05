@@ -335,7 +335,6 @@ input:focus {
 .extra-amount,
 .detail-row .value,
 .view-group span,
-.budget-amounts,
 .money-input,
 .summary-pill strong {
   font-variant-numeric: lining-nums tabular-nums;
