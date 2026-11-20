@@ -155,7 +155,7 @@ const TrendChart = ({ data }) => {
             <g key={i}>
               <line
                 x1={PADDING.left} y1={g.y} x2={CHART_WIDTH - PADDING.right} y2={g.y}
-                stroke="rgba(61, 156, 151, 0.12)"
+                style={{ stroke: "rgba(var(--accent-rgb), 0.12)" }}
                 strokeDasharray={i === gridLines.length - 1 ? '0' : '4 4'}
               />
               <text x={PADDING.left - 10} y={g.y + 4} textAnchor="end" fontSize="11" fill="var(--text-muted)">
@@ -168,7 +168,7 @@ const TrendChart = ({ data }) => {
             <line
               x1={xPositions[hoverIndex]} y1={PADDING.top}
               x2={xPositions[hoverIndex]} y2={baselineY}
-              stroke="rgba(61, 156, 151, 0.3)" strokeWidth="1.5"
+              style={{ stroke: "rgba(var(--accent-rgb), 0.3)" }} strokeWidth="1.5"
             />
           )}
 

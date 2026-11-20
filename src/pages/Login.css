@@ -62,7 +62,7 @@
   width: 100%;
   padding: 0.8rem 1rem 0.8rem 3rem;
   background: var(--surface-soft);
-  border: 1px solid rgba(61, 156, 151, 0.15);
+  border: 1px solid rgba(var(--accent-rgb), 0.15);
   border-radius: var(--radius-sm);
   color: var(--text-main);
   transition: var(--transition-smooth);
@@ -71,7 +71,7 @@
 .input-group input:focus {
   background: var(--surface-mid);
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(95, 189, 184, 0.15);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
 }
 
 .login-btn {
@@ -83,12 +83,12 @@
 
 .error-message {
   color: var(--danger);
-  background: rgba(224, 133, 133, 0.12);
+  background: rgba(var(--danger-rgb), 0.12);
   padding: 0.8rem;
   border-radius: var(--radius-sm);
   text-align: center;
   font-size: 0.85rem;
-  border: 1px solid rgba(224, 133, 133, 0.3);
+  border: 1px solid rgba(var(--danger-rgb), 0.3);
 }
 
 .register-link-container {

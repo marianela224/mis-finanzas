@@ -129,12 +129,12 @@
   flex-shrink: 0;
   border-radius: 50%;
   color: var(--text-muted);
-  background: rgba(61, 156, 151, 0.08);
+  background: rgba(var(--accent-rgb), 0.08);
 }
 
 .metas-container .delete-btn:hover {
   color: var(--danger);
-  background: rgba(224, 133, 133, 0.16);
+  background: rgba(var(--danger-rgb), 0.16);
 }
 
 .metas-container .empty-goals {

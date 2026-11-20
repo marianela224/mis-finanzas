@@ -19,7 +19,7 @@
   height: 100vh;
   z-index: 100;
   overflow-y: auto;
-  box-shadow: 20px 0 40px rgba(61, 156, 151, 0.1);
+  box-shadow: 20px 0 40px rgba(var(--accent-rgb), 0.1);
 }
 
 .logo-area {
@@ -59,9 +59,9 @@
   color: var(--text-muted);
   margin-bottom: 2.5rem;
   padding: 1rem 0.8rem;
-  background: rgba(61, 156, 151, 0.06);
+  background: rgba(var(--accent-rgb), 0.06);
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(61, 156, 151, 0.1);
+  border: 1px solid rgba(var(--accent-rgb), 0.1);
 }
 
 .user-greeting span {
@@ -94,15 +94,15 @@
 }
 
 .nav-item:hover {
-  background: rgba(61, 156, 151, 0.06);
+  background: rgba(var(--accent-rgb), 0.06);
   color: var(--text-main);
   transform: translateX(8px);
 }
 
 .nav-item.active {
-  background: rgba(95, 189, 184, 0.15);
+  background: rgba(var(--accent-rgb), 0.15);
   color: var(--text-main);
-  border: 1px solid rgba(95, 189, 184, 0.3);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
 }
 
 .nav-item.active::before {
@@ -145,8 +145,8 @@
 }
 
 .logout-btn:hover {
-  background: rgba(224, 133, 133, 0.1);
-  border-color: rgba(224, 133, 133, 0.3);
+  background: rgba(var(--danger-rgb), 0.1);
+  border-color: rgba(var(--danger-rgb), 0.3);
   transform: translateX(8px);
 }
 
@@ -181,7 +181,7 @@
   justify-content: space-around;
   border-top: var(--glass-border);
   z-index: 1000;
-  box-shadow: 0 -10px 40px rgba(61, 156, 151, 0.12);
+  box-shadow: 0 -10px 40px rgba(var(--accent-rgb), 0.12);
 }
 
 .bottom-item {
@@ -270,5 +270,95 @@
 
   .bottom-item.active {
     flex: 2.2 1 0;
+  }
+}
+
+
+/* ===== Estilo moderno: superficies sólidas y navegación tipo píldora ===== */
+.sidebar {
+  background: var(--bg-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.logo-icon {
+  background: var(--nav-active-bg);
+  box-shadow: none;
+}
+
+.logo-icon svg {
+  fill: var(--nav-active-text);
+  color: var(--nav-active-text);
+}
+
+.user-greeting {
+  background: var(--surface-soft);
+  border: var(--glass-border);
+}
+
+.nav-item:hover {
+  transform: none;
+  background: var(--surface-mid);
+}
+
+.nav-item.active {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-text);
+  border: 1px solid transparent;
+}
+
+.nav-item.active::before {
+  display: none;
+}
+
+.nav-item.active .nav-icon {
+  transform: none;
+  color: var(--nav-active-text);
+}
+
+.logout-btn:hover {
+  transform: none;
+}
+
+/* Barra inferior flotante en el celular */
+@media (max-width: 991px) {
+  .bottom-nav {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: auto;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--nav-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: var(--glass-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    align-items: center;
+    gap: 2px;
+  }
+
+  .bottom-item {
+    min-height: 48px;
+    justify-content: center;
+    border-radius: 999px;
+    gap: 2px;
+  }
+
+  .bottom-item.active {
+    background: var(--nav-active-bg);
+    color: var(--nav-active-text);
+  }
+
+  .bottom-item.active .nav-icon {
+    transform: none;
+    color: var(--nav-active-text);
+  }
+}
+
+@media (max-width: 480px) {
+  .bottom-nav {
+    padding: 5px;
   }
 }

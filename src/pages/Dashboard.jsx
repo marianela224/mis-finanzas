@@ -175,7 +175,7 @@ const Dashboard = () => {
     if (entries.length <= 7) return entries;
     const head = entries.slice(0, 6);
     const restAmount = entries.slice(6).reduce((sum, e) => sum + e.amount, 0);
-    return [...head, { key: 'resto', label: 'Resto', amount: restAmount, color: '#9FB3B0' }];
+    return [...head, { key: 'resto', label: 'Resto', amount: restAmount, color: '#B9B2A5' }];
   }, [expensesByCategory, customCategories]);
   const donutTotal = donutData.reduce((sum, e) => sum + e.amount, 0);
 
@@ -211,9 +211,7 @@ const Dashboard = () => {
       }
     },
     hover: {
-      y: -10,
-      scale: 1.02,
-      boxShadow: "0 30px 60px -14px rgba(61, 156, 151, 0.25)",
+      y: -2,
       transition: { duration: 0.4, ease: "easeOut" }
     }
   };

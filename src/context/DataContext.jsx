@@ -582,13 +582,13 @@ export const DataProvider = ({ children }) => {
           alignItems: 'center',
           height: '100vh',
           gap: '16px',
-          background: 'var(--bg-main, #EAF6F5)',
-          color: 'var(--primary-color, #5FBDB8)'
+          background: 'var(--bg-main, #F5F3EE)',
+          color: 'var(--primary-color, #1E6B66)'
         }}>
           <div style={{
             width: '48px', height: '48px',
-            border: '4px solid rgba(95, 189, 184, 0.25)',
-            borderTop: '4px solid #5FBDB8',
+            border: '4px solid rgba(var(--accent-rgb), 0.25)',
+            borderTop: '4px solid var(--primary-color, #1E6B66)',
             borderRadius: '50%',
             animation: 'spin 1s linear infinite'
           }} />

@@ -93,7 +93,7 @@
   border: var(--glass-border);
   border-radius: var(--radius-sm);
   padding: 0.7rem 1rem;
-  box-shadow: 0 12px 30px rgba(61, 156, 151, 0.2);
+  box-shadow: 0 12px 30px rgba(var(--accent-rgb), 0.2);
   pointer-events: none;
   min-width: 160px;
   z-index: 5;

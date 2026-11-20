@@ -19,7 +19,7 @@
 .app-layout::before {
   width: 400px;
   height: 400px;
-  background: rgba(95, 189, 184, 0.25);
+  background: rgba(var(--accent-rgb), 0.25);
   top: -100px;
   left: -100px;
 }

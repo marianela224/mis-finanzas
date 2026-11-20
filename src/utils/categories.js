@@ -64,20 +64,20 @@ export const categoryLabelOf = (expense) => {
   return getCategory(expense.category)?.label || 'Otros';
 };
 
-// Colores pastel para los gráficos (combinan con el turquesa de la app)
+// Colores para los gráficos: tonos sobrios que se leen bien en modo claro y oscuro
 export const CATEGORY_COLORS = {
-  alquiler: '#5FBDB8',
-  comida: '#E0A857',
-  servicios: '#8FA7E8',
-  suscripciones: '#D68FB5',
-  transporte: '#7FC8A9',
-  hogar: '#C99BDB',
-  compras: '#E39B7A',
-  expensas: '#6FB1D9',
-  otros: '#B9A58A'
+  alquiler: '#2F8F86',
+  comida: '#D9A441',
+  servicios: '#6C8BD6',
+  suscripciones: '#C77D9B',
+  transporte: '#5BAE8C',
+  hogar: '#9D86CF',
+  compras: '#D9765C',
+  expensas: '#4F95C2',
+  otros: '#A59C8C'
 };
 
-const CUSTOM_PALETTE = ['#9AA5E8', '#E58FA6', '#86C8C0', '#D9B26F', '#B58FD6', '#7FB9E0', '#E0A08A'];
+const CUSTOM_PALETTE = ['#7F93D9', '#D9849A', '#5FA9A0', '#C9A055', '#A786CF', '#5E9FCB', '#CF8C74'];
 
 // Las categorías propias reciben siempre el mismo color según su nombre
 export const colorForCategory = (key) => {
