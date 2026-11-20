@@ -2,35 +2,12 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Reglas para multi-usuario
+    // Cada pareja solo puede leer y escribir sus propios datos.
+    // El id del documento de la pareja es el id del usuario logueado.
     match /couples/{coupleId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == coupleId;
     }
 
-    // Reglas Legacy (permitir lectura para la migración)
-    // Una vez migrados los datos, estas colecciones se pueden eliminar.
-    match /global/{docId} {
-      allow read, write: if true;
-    }
-
-    match /expenses/{docId} {
-      allow read, write: if true;
-    }
-
-    match /savings/{docId} {
-      allow read, write: if true;
-    }
-
-    match /goals/{docId} {
-      allow read, write: if true;
-    }
-
-    match /extraIncomes/{docId} {
-      allow read, write: if true;
-    }
-
-    match /history/{docId} {
-      allow read, write: if true;
-    }
+    // Todo lo demás queda bloqueado por defecto.
   }
 }

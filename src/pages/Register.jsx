@@ -4,6 +4,7 @@ import { Heart, Lock, Mail, Users, User } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import './Register.css';
+import './Legal.css';
 
 const Register = () => {
   const [mode, setMode] = useState('couple'); // 'couple' | 'solo'
@@ -11,6 +12,7 @@ const Register = () => {
   const [password, setPassword] = useState('');
   const [person1, setPerson1] = useState('');
   const [person2, setPerson2] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
@@ -20,8 +22,13 @@ const Register = () => {
     e.preventDefault();
     setError('');
 
-    if (password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres');
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+      setError('La contraseña debe tener al menos 8 caracteres, con letras y números.');
+      return;
+    }
+
+    if (!acceptedTerms) {
+      setError('Para crear la cuenta tenés que aceptar los Términos y la Política de Privacidad.');
       return;
     }
 
@@ -33,6 +40,10 @@ const Register = () => {
       console.error(err);
       if (err.code === 'auth/email-already-in-use') {
         setError('Este correo ya está registrado.');
+      } else if (err.code === 'auth/weak-password') {
+        setError('La contraseña es muy débil. Probá con una más larga.');
+      } else if (err.code === 'auth/invalid-email') {
+        setError('El correo no es válido.');
       } else {
         setError('Error al crear la cuenta. Inténtalo de nuevo.');
       }
@@ -122,6 +133,7 @@ const Register = () => {
             <input
               type="email"
               placeholder="Correo electrónico"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -132,14 +144,29 @@ const Register = () => {
             <Lock className="input-icon" size={20} />
             <input
               type="password"
-              placeholder="Contraseña (mínimo 6 caracteres)"
+              placeholder="Contraseña (8+ caracteres, letras y números)"
+              autoComplete="new-password"
+              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
 
-          <button type="submit" className="btn-primary login-btn" disabled={loading}>
+          <label className="terms-check">
+            <input
+              type="checkbox"
+              checked={acceptedTerms}
+              onChange={(e) => setAcceptedTerms(e.target.checked)}
+              required
+            />
+            <span>
+              Leí y acepto los <Link to="/terminos" target="_blank" rel="noopener">Términos y Condiciones</Link> y
+              la <Link to="/privacidad" target="_blank" rel="noopener">Política de Privacidad</Link>.
+            </span>
+          </label>
+
+          <button type="submit" className="btn-primary login-btn" disabled={loading || !acceptedTerms}>
             {loading ? 'Creando cuenta...' : 'Comenzar ahora'}
           </button>
         </form>
@@ -150,6 +177,11 @@ const Register = () => {
             Iniciar sesión
           </Link>
         </div>
+
+        <nav className="legal-links" aria-label="Información legal">
+          <Link to="/terminos">Términos y Condiciones</Link>
+          <Link to="/privacidad">Política de Privacidad</Link>
+        </nav>
       </motion.div>
     </div>
   );

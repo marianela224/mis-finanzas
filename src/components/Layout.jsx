@@ -1,8 +1,9 @@
 import React from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, Link } from 'react-router-dom';
 import { Heart, LayoutDashboard, Receipt, PiggyBank, Target, LogOut, History } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './Layout.css';
+import '../pages/Legal.css';
 
 const Layout = () => {
   const { currentUser, coupleData, logout } = useAuth();
@@ -77,6 +78,12 @@ const Layout = () => {
         <div className="page-wrapper">
           <Outlet />
         </div>
+        <footer className="app-legal-footer">
+          <nav className="legal-links" aria-label="Información legal">
+            <Link to="/terminos">Términos y Condiciones</Link>
+            <Link to="/privacidad">Política de Privacidad y cuenta</Link>
+          </nav>
+        </footer>
       </main>
     </div>
   );

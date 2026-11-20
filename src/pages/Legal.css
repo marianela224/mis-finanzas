@@ -1,0 +1,198 @@
+.legal-page {
+  min-height: 100vh;
+  padding: 2rem 1rem 4rem;
+  display: flex;
+  justify-content: center;
+}
+
+.legal-box {
+  width: 100%;
+  max-width: 760px;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.legal-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  color: var(--primary-dark);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.legal-box h1 {
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 0.4rem;
+}
+
+.legal-updated {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 2rem;
+}
+
+.legal-box h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 2rem 0 0.6rem;
+}
+
+.legal-box p,
+.legal-box li {
+  color: var(--text-main);
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.legal-box p + p {
+  margin-top: 0.7rem;
+}
+
+.legal-box ul {
+  padding-left: 1.3rem;
+  margin: 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.legal-box a {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.legal-note {
+  margin-top: 1rem;
+  padding: 1rem 1.2rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-mid);
+  border: var(--glass-border);
+  font-size: 0.92rem !important;
+}
+
+/* Zona para eliminar la cuenta */
+.danger-zone {
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--danger-rgb), 0.35);
+  background: rgba(var(--danger-rgb), 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.danger-zone h2 {
+  margin: 0 !important;
+  color: var(--danger) !important;
+}
+
+.danger-zone label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.danger-zone input {
+  width: 100%;
+}
+
+.danger-btn {
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  color: var(--bg-main);
+  font-weight: 700;
+  font-size: 0.95rem;
+  align-self: flex-start;
+}
+
+.danger-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.danger-msg {
+  font-size: 0.9rem;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Enlaces legales al pie (app y login) */
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.2rem;
+  font-size: 0.82rem;
+}
+
+.legal-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.legal-links a:hover {
+  color: var(--text-main);
+  text-decoration: underline;
+}
+
+.app-legal-footer {
+  margin-top: 3rem;
+  padding-top: 1.2rem;
+  border-top: var(--glass-border);
+}
+
+/* Casilla de aceptación en el registro */
+.terms-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.terms-check input {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  margin-top: 2px;
+  padding: 0;
+  accent-color: var(--primary-color);
+  cursor: pointer;
+}
+
+.terms-check a {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.forgot-link {
+  align-self: flex-end;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary-dark);
+  min-height: 32px;
+  margin-top: -0.6rem;
+}
+
+.info-message {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--text-main);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}

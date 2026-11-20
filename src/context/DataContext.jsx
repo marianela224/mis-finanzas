@@ -145,7 +145,7 @@ export const DataProvider = ({ children }) => {
     unsubscribes.push(onSnapshot(
       collection(coupleRef, 'savings'),
       async (snapshot) => {
-        if (snapshot.empty) {
+        if (snapshot.empty && !sessionStorage.getItem('deletingAccount')) {
           for (const saving of DEFAULT_SAVINGS) {
             const { id, ...dataToSave } = saving;
             try {

@@ -10,6 +10,8 @@ import Gastos from './pages/Gastos';
 import Ahorros from './pages/Ahorros';
 import Metas from './pages/Metas';
 import Historial from './pages/Historial';
+import Terminos from './pages/Terminos';
+import Privacidad from './pages/Privacidad';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -23,6 +25,8 @@ function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/terminos" element={<Terminos />} />
+            <Route path="/privacidad" element={<Privacidad />} />
             
             <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
               <Route index element={<Dashboard />} />
