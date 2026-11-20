@@ -53,16 +53,20 @@
   --toast-bg: #15201F;
   --warn-text: #8A5A14;
 
-  /* Tarjeta principal (saldo): oscura en modo claro */
-  --hero-bg: #15201F;
+  /* Tarjeta principal (saldo): verde petróleo profundo con luz suave en modo claro */
+  --hero-bg: #17534F;
+  --hero-bg-image:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(8, 40, 37, 0.55) 0%, rgba(8, 40, 37, 0) 60%);
+  --hero-ring: rgba(255, 255, 255, 0.10);
   --hero-text: #FFFFFF;
-  --hero-muted: #B5C2C0;
-  --hero-soft: rgba(255, 255, 255, 0.08);
-  --hero-border: 1px solid rgba(255, 255, 255, 0.12);
-  --hero-accent: #8FD3C8;
-  --hero-accent-rgb: 143, 211, 200;
-  --hero-danger: #F0A595;
-  --hero-danger-rgb: 240, 165, 149;
+  --hero-muted: #CFE4E0;
+  --hero-soft: rgba(255, 255, 255, 0.10);
+  --hero-border: 1px solid rgba(255, 255, 255, 0.16);
+  --hero-accent: #A8E6D6;
+  --hero-accent-rgb: 168, 230, 214;
+  --hero-danger: #FFB9A8;
+  --hero-danger-rgb: 255, 185, 168;
   --nav-active-bg: #15201F;
   --nav-active-text: #FFFFFF;
 }
@@ -105,6 +109,8 @@
 
     /* Tarjeta principal (saldo): menta sólida en modo oscuro */
     --hero-bg: #7FD1B9;
+    --hero-bg-image: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%);
+    --hero-ring: rgba(12, 26, 21, 0.10);
     --hero-text: #0C1A15;
     --hero-muted: #1F3B33;
     --hero-soft: rgba(12, 26, 21, 0.10);

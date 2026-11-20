@@ -756,7 +756,9 @@
 /* Tarjeta del saldo: bloque sólido que resalta (oscura en modo claro, menta en modo oscuro).
    Se redefinen los colores dentro de la tarjeta para que todo lo de adentro se lea bien. */
 .glass-panel.balance-card {
-  background: var(--hero-bg);
+  background-color: var(--hero-bg);
+  background-image: var(--hero-bg-image);
+  isolation: isolate;
   border: none;
   color: var(--hero-text);
   --text-main: var(--hero-text);
@@ -828,4 +830,19 @@
 
 .progress-bar-bg {
   background: var(--track);
+}
+
+/* Anillos decorativos finos en la esquina de la tarjeta del saldo */
+.glass-panel.balance-card::after {
+  content: '';
+  position: absolute;
+  top: -140px;
+  right: -140px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  border: 1.5px solid var(--hero-ring);
+  box-shadow: 0 0 0 46px transparent, 0 0 0 47.5px var(--hero-ring);
+  pointer-events: none;
+  z-index: -1;
 }
